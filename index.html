@@ -1338,6 +1338,10 @@
             <button class="menu-item" id="installBtn" onclick="installApp(); closeMenu();" style="display:none;color:var(--accent);font-weight:700;">
               📲 Install Aplikasi
             </button>
+            <div class="menu-divider"></div>
+            <button class="menu-item" id="offlineToggleBtn" onclick="setManualOfflineMode(!manualOfflineMode); closeMenu();" title="Paksa aplikasi bekerja lokal tanpa cloud sync, tanpa perlu matikan WiFi">
+              📶 Mode Offline
+            </button>
           </div>
         </div>
       </div>
@@ -1951,9 +1955,41 @@
       console.log('[sync]', text);
     }
 
+    // ---- Toggle Mode Offline manual (tombol di menu, tanpa perlu matikan WiFi) ----
+    let manualOfflineMode = localStorage.getItem('dc_manualOffline') === '1';
+
+    function isCloudAllowed() {
+      return !manualOfflineMode;
+    }
+
+    function setManualOfflineMode(value) {
+      manualOfflineMode = value;
+      localStorage.setItem('dc_manualOffline', value ? '1' : '0');
+      updateOnlineIndicator();
+      updateOfflineToggleBtn();
+      if (manualOfflineMode) {
+        setSyncStatus('📴 Mode Offline aktif (manual) — data disimpan lokal saja');
+        try { sb.channel('datacenter-sync').unsubscribe(); } catch (e) {}
+      } else {
+        setSyncStatus('⏳ Menyambung ke cloud...');
+        startRealtimeSync();
+        // Kirim data lokal yang mungkin tertunda saat offline, lalu tarik update terbaru.
+        pushNewRowsToCloud(CASH_TABLE, allRows, cashRowKey);
+      }
+    }
+
+    function updateOfflineToggleBtn() {
+      const btn = document.getElementById('offlineToggleBtn');
+      if (!btn) return;
+      btn.textContent = manualOfflineMode ? '📴 Mode Offline (aktif)' : '📶 Mode Offline';
+      btn.style.color = manualOfflineMode ? 'var(--red)' : '';
+      btn.style.fontWeight = manualOfflineMode ? '700' : '';
+    }
+
     async function pushStateToCloud(id, data) {
       // Dipakai HANYA untuk kompatibilitas lama (tidak dipanggil lagi di alur normal
       // setelah migrasi ke tabel per-baris). Disimpan agar tidak error jika terpanggil.
+      if (!isCloudAllowed()) { setSyncStatus('📴 Mode Offline aktif — tidak sync ke cloud'); return; }
       try {
         setSyncStatus('⏳ Menyimpan ke cloud...');
         const { error } = await sb.from(SB_TABLE).upsert({ id, data, updated_at: new Date().toISOString() });
@@ -1965,6 +2001,7 @@
     }
 
     async function pullStateFromCloud(id) {
+      if (!isCloudAllowed()) return null;
       try {
         const { data, error } = await sb.from(SB_TABLE).select('data').eq('id', id).maybeSingle();
         if (error) { console.warn('Gagal ambil data cloud (' + id + '):', error.message); return null; }
@@ -1991,6 +2028,7 @@
     // Kirim hanya baris yang baru/berubah ke cloud (bukan seluruh dataset).
     async function pushNewRowsToCloud(table, newRows, keyFn) {
       if (!newRows || !newRows.length) return;
+      if (!isCloudAllowed()) { setSyncStatus('📴 Mode Offline aktif — data disimpan lokal, belum sync'); return; }
       try {
         setSyncStatus('⏳ Menyimpan ' + newRows.length.toLocaleString('id-ID') + ' baris baru ke cloud...');
         // Kirim per batch supaya tidak kena limit ukuran request kalau upload sangat besar.
@@ -2013,6 +2051,7 @@
     // Tarik SEMUA baris dari tabel cloud (dengan pagination, karena Supabase
     // membatasi maksimal 1000 baris per request).
     async function pullAllRowsFromCloud(table) {
+      if (!isCloudAllowed()) return [];
       const PAGE = 1000;
       let from = 0;
       let all = [];
@@ -2032,6 +2071,7 @@
     }
 
     async function deleteAllRowsFromCloud(table) {
+      if (!isCloudAllowed()) { setSyncStatus('📴 Mode Offline aktif — tidak menghapus data cloud'); return; }
       try {
         setSyncStatus('⏳ Menghapus data di cloud...');
         const { error } = await sb.from(table).delete().not('row_key', 'is', null);
@@ -5089,10 +5129,20 @@
 
       setSyncStatus((cashCloud && cashCloud.length) || (salesCloud && salesCloud.length) ? '✅ Data terbaru dari cloud' : '📴 Mode offline (data lokal)');
 
-      // ---- Realtime: auto-update kalau rekan kerja upload/ubah data di device lain ----
-      // Sekarang per-baris: setiap event cuma bawa 1 baris yang berubah (bukan seluruh
-      // dataset), jadi update-nya ditambahkan/diganti langsung ke array lokal - jauh lebih
-      // ringan dibanding dulu (replace total setiap kali ada perubahan sekecil apapun).
+      if (isCloudAllowed()) startRealtimeSync();
+
+      initialLoadDone = true;
+      setUploadBlocking(false);
+    })();
+
+    // ---- Realtime: auto-update kalau rekan kerja upload/ubah data di device lain ----
+    // Sekarang per-baris: setiap event cuma bawa 1 baris yang berubah (bukan seluruh
+    // dataset), jadi update-nya ditambahkan/diganti langsung ke array lokal - jauh lebih
+    // ringan dibanding dulu (replace total setiap kali ada perubahan sekecil apapun).
+    // Dibungkus jadi fungsi supaya bisa dinyalakan lagi saat pindah dari Mode Offline manual ke online.
+    function startRealtimeSync() {
+      if (!isCloudAllowed()) return;
+      try { sb.channel('datacenter-sync').unsubscribe(); } catch (e) {}
       sb.channel('datacenter-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: CASH_TABLE }, payload => {
           if (payload.eventType === 'DELETE') {
@@ -5134,10 +5184,7 @@
           setSyncStatus('🔄 Data penjualan diperbarui oleh rekan kerja · ' + new Date().toLocaleTimeString('id-ID'));
         })
         .subscribe();
-
-      initialLoadDone = true;
-      setUploadBlocking(false);
-    })();
+    }
 
     // ---- Cegah upload sebelum data lama selesai dimuat dari cloud ----
     function setUploadBlocking(blocking) {
@@ -5156,7 +5203,10 @@
     function updateOnlineIndicator() {
       const dot = document.getElementById('onlineDot');
       if (!dot) return;
-      if (navigator.onLine) {
+      if (manualOfflineMode) {
+        dot.classList.add('offline');
+        dot.title = '📴 Mode Offline aktif (manual) — cloud sync dimatikan';
+      } else if (navigator.onLine) {
         dot.classList.remove('offline');
         dot.title = 'Online — tersambung internet';
       } else {
@@ -5167,6 +5217,7 @@
     window.addEventListener('online', updateOnlineIndicator);
     window.addEventListener('offline', updateOnlineIndicator);
     updateOnlineIndicator();
+    updateOfflineToggleBtn();
 
     // ---- PWA: install prompt ----
     let deferredPrompt = null;

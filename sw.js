@@ -2,7 +2,7 @@
 // Data (Supabase) TIDAK di-cache di sini — itu tetap butuh internet saat sync,
 // tapi data yang sudah tersimpan di IndexedDB tetap bisa dibaca offline oleh halaman.
 
-const CACHE_NAME = 'datacenter-shell-v1';
+const CACHE_NAME = 'datacenter-shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
