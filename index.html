@@ -1320,9 +1320,9 @@
           <div class="menu-dd" id="menuDd">
             <label class="menu-item upload-item">
               <input type="file" id="fileInput" accept=".xlsx,.xls" multiple="">
-              📂 Upload Excel (Cash Inflow)
+              📂 Upload Excel (Uang Masuk)
             </label>
-            <button class="menu-item" id="clearBtn" onclick="clearData(); closeMenu();" style="display: block;">✕ Hapus data Cash Inflow</button>
+            <button class="menu-item" id="clearBtn" onclick="clearData(); closeMenu();" style="display: block;">✕ Hapus data Uang Masuk</button>
             <div class="menu-divider"></div>
             <button class="menu-item" onclick="saveBackupJson(); closeMenu();">💾 Save Backup JSON</button>
             <label class="menu-item upload-item">
@@ -1350,10 +1350,10 @@
 
   <div class="container">
     <div class="tabs" id="tabsBar" style="display: flex;">
-      <button class="tab-btn active" id="tabBtnFaktur" onclick="switchTab(&#39;faktur&#39;)">💰 Cash Inflow</button>
+      <button class="tab-btn active" id="tabBtnFaktur" onclick="switchTab(&#39;faktur&#39;)">💰 Uang Masuk</button>
       <button class="tab-btn" id="tabBtnPenjualan" onclick="switchTab(&#39;penjualan&#39;)">📊 Data Penjualan</button>
       <button class="tab-btn" id="tabBtnRekonsiliasi" onclick="switchTab(&#39;rekonsiliasi&#39;)">🔎 Rekonsiliasi</button>
-      <button class="tab-btn" id="tabBtnAnomali" onclick="switchTab(&#39;anomali&#39;)">⚠️ Anomali Cash Inflow</button>
+      <button class="tab-btn" id="tabBtnAnomali" onclick="switchTab(&#39;anomali&#39;)">⚠️ Anomali Uang Masuk</button>
       <button class="tab-btn" id="tabBtnDataAnomali" onclick="switchTab(&#39;dataAnomali&#39;)">📌 Data Anomali</button>
     </div>
 
@@ -1460,7 +1460,7 @@
         </div>
         <div class="rek-sum-group">
           <div class="rek-sum-item">
-            <div class="l">Nominal Cash Inflow</div>
+            <div class="l">Nominal Uang Masuk</div>
             <div class="v" id="rekSumCash">—</div>
           </div>
           <div class="rek-sum-item rek-filter-click" id="rekSumCardCocok" data-rek-filter="COCOK" onclick="selectRekSummaryFilter('COCOK')" title="Klik untuk menampilkan hanya data COCOK">
@@ -1484,8 +1484,8 @@
             <tr>
               <th>Faktur Penjualan</th>
               <th>Nominal Penjualan</th>
-              <th>Faktur Cash Inflow</th>
-              <th>Nominal Cash Inflow</th>
+              <th>Faktur Uang Masuk</th>
+              <th>Nominal Uang Masuk</th>
               <th>Cocok</th>
               <th>Tidak Cocok</th>
               <th>Keterangan</th>
@@ -1501,7 +1501,7 @@
       <div class="rek-filter-bar">
         <label for="filterCekAnomaliMonth">Filter Bulan:</label>
         <select id="filterCekAnomaliMonth"><option value="all">Semua Bulan</option></select>
-        <span class="rek-filter-info" id="cekAnomaliFilterInfo">Pemeriksaan ketidaksesuaian Cash Inflow berdasarkan Rekonsiliasi.</span>
+        <span class="rek-filter-info" id="cekAnomaliFilterInfo">Pemeriksaan ketidaksesuaian Uang Masuk berdasarkan Rekonsiliasi.</span>
       </div>
 
       <div class="cek-tidak-cocok-summary" id="cekTidakCocokSummary">
@@ -1510,7 +1510,7 @@
           <div class="cek-sum-value danger" id="cekTidakCocokCount">0 faktur</div>
         </div>
         <div class="cek-sum-card cash-tidak-cocok">
-          <div class="cek-sum-label">🔴 NOMINAL CASH INFLOW TIDAK COCOK</div>
+          <div class="cek-sum-label">🔴 NOMINAL UANG MASUK TIDAK COCOK</div>
           <div class="cek-sum-value" id="cekTidakCocokNominal">Rp 0</div>
         </div>
       </div>
@@ -1521,7 +1521,7 @@
             <tr>
               <th>NO FAKTUR</th>
               <th>NOMINAL PENJUALAN</th>
-              <th>NOMINAL CASH INFLOW</th>
+              <th>NOMINAL UANG MASUK</th>
               <th>SELISIH</th>
               <th>STATUS</th>
               <th>KETERANGAN</th>
@@ -1543,7 +1543,7 @@
 
       <div class="anomali-collection-tabs" id="anomaliCollectionTabs">
         <button type="button" class="anomali-collection-tab active" data-tab="missing" onclick="selectAnomaliCollectionTab('missing')">
-          🔴 Belum Ada di Cash Inflow <span class="tab-count" id="anomaliCollectionMissingCount">0</span>
+          🔴 Belum Ada di Uang Masuk <span class="tab-count" id="anomaliCollectionMissingCount">0</span>
         </button>
         <button type="button" class="anomali-collection-tab" data-tab="titip" onclick="selectAnomaliCollectionTab('titip')">
           🟡 Titip / Pembayaran Sebagian <span class="tab-count" id="anomaliCollectionTitipCount">0</span>
@@ -1555,13 +1555,13 @@
           🟠 No Faktur Perlu Verifikasi <span class="tab-count" id="anomaliCollectionFakturCount">0</span>
         </button>
         <button type="button" class="anomali-collection-tab" data-tab="cashonly" onclick="selectAnomaliCollectionTab('cashonly')">
-          🔵 Cash Inflow Tanpa Faktur Penjualan <span class="tab-count" id="anomaliCollectionCashOnlyCount">0</span>
+          🔵 Uang Masuk Tanpa Faktur Penjualan <span class="tab-count" id="anomaliCollectionCashOnlyCount">0</span>
         </button>
       </div>
 
       <div class="anomali-collection-panel active" id="anomaliCollectionMissingPanel">
         <div class="anomali-collection-head">
-          <div class="title">🔴 FAKTUR ADA DI DATA PENJUALAN, TETAPI TIDAK DITEMUKAN DI CASH INFLOW</div>
+          <div class="title">🔴 FAKTUR ADA DI DATA PENJUALAN, TETAPI TIDAK DITEMUKAN DI UANG MASUK</div>
           <div class="meta" id="anomaliCollectionMissingMeta">0 faktur</div>
         </div>
         <div class="table-wrap" style="display:block;">
@@ -1579,7 +1579,7 @@
         </div>
         <div class="table-wrap" style="display:block;">
           <table class="anomali-collection-table">
-            <thead><tr><th>NO FAKTUR</th><th>CUSTOMER / TOKO</th><th>ALAMAT</th><th>NOMINAL PENJUALAN</th><th>NOMINAL CASH INFLOW</th><th>SELISIH</th><th>PEMBAYARAN</th><th>KETERANGAN</th></tr></thead>
+            <thead><tr><th>NO FAKTUR</th><th>CUSTOMER / TOKO</th><th>ALAMAT</th><th>NOMINAL PENJUALAN</th><th>NOMINAL UANG MASUK</th><th>SELISIH</th><th>PEMBAYARAN</th><th>KETERANGAN</th></tr></thead>
             <tbody id="anomaliCollectionTitipBody"></tbody>
           </table>
         </div>
@@ -1592,7 +1592,7 @@
         </div>
         <div class="table-wrap" style="display:block;">
           <table class="anomali-collection-table">
-            <thead><tr><th>NO FAKTUR</th><th>CUSTOMER PENJUALAN</th><th>CUSTOMER CASH</th><th>ALAMAT PENJUALAN</th><th>ALAMAT CASH</th><th>NOMINAL PENJUALAN</th><th>NOMINAL CASH</th><th>KETERANGAN</th></tr></thead>
+            <thead><tr><th>NO FAKTUR</th><th>CUSTOMER PENJUALAN</th><th>CUSTOMER UANG MASUK</th><th>ALAMAT PENJUALAN</th><th>ALAMAT UANG MASUK</th><th>NOMINAL PENJUALAN</th><th>NOMINAL UANG MASUK</th><th>KETERANGAN</th></tr></thead>
             <tbody id="anomaliCollectionIdentityBody"></tbody>
           </table>
         </div>
@@ -1605,7 +1605,7 @@
         </div>
         <div class="table-wrap" style="display:block;">
           <table class="anomali-collection-table">
-            <thead><tr><th>NO FAKTUR PENJUALAN</th><th>NO FAKTUR CASH INFLOW</th><th>CUSTOMER</th><th>ALAMAT</th><th>NOMINAL PENJUALAN</th><th>NOMINAL CASH</th><th>KETERANGAN</th></tr></thead>
+            <thead><tr><th>NO FAKTUR PENJUALAN</th><th>NO FAKTUR UANG MASUK</th><th>CUSTOMER</th><th>ALAMAT</th><th>NOMINAL PENJUALAN</th><th>NOMINAL UANG MASUK</th><th>KETERANGAN</th></tr></thead>
             <tbody id="anomaliCollectionFakturBody"></tbody>
           </table>
         </div>
@@ -1613,12 +1613,12 @@
 
       <div class="anomali-collection-panel" id="anomaliCollectionCashOnlyPanel">
         <div class="anomali-collection-head">
-          <div class="title">🔵 CASH INFLOW TANPA FAKTUR DATA PENJUALAN</div>
+          <div class="title">🔵 UANG MASUK TANPA FAKTUR DATA PENJUALAN</div>
           <div class="meta" id="anomaliCollectionCashOnlyMeta">0 faktur</div>
         </div>
         <div class="table-wrap" style="display:block;">
           <table class="anomali-collection-table">
-            <thead><tr><th>NO FAKTUR CASH INFLOW</th><th>CUSTOMER / TOKO</th><th>ALAMAT</th><th>NOMINAL CASH INFLOW</th><th>TANGGAL NOTA</th><th>KETERANGAN</th></tr></thead>
+            <thead><tr><th>NO FAKTUR UANG MASUK</th><th>CUSTOMER / TOKO</th><th>ALAMAT</th><th>NOMINAL UANG MASUK</th><th>TANGGAL NOTA</th><th>KETERANGAN</th></tr></thead>
             <tbody id="anomaliCollectionCashOnlyBody"></tbody>
           </table>
         </div>
@@ -1626,10 +1626,10 @@
 
       <div class="anomali-cards anomali-legacy" id="anomaliCards">
         <div class="anomali-card anomali-sales-only" id="anomaliCardSalesOnly" onclick="selectAnomaliCategory('salesOnly')" title="Klik untuk menampilkan hanya kategori ini">
-          <div class="anomali-card-title">🔴 TIDAK ADA DI CASH INFLOW</div>
+          <div class="anomali-card-title">🔴 TIDAK ADA DI UANG MASUK</div>
           <div class="anomali-card-value" id="anomaliSalesOnlyCount">0</div>
           <div class="anomali-card-sub" id="anomaliSalesOnlyNominal">Rp 0</div>
-          <div class="anomali-card-note">Ada di Data Penjualan, tetapi tidak ditemukan di Cash Inflow. Untuk Tempo, dicek apakah sudah jatuh tempo 13 hari.</div>
+          <div class="anomali-card-note">Ada di Data Penjualan, tetapi tidak ditemukan di Uang Masuk. Untuk Tempo, dicek apakah sudah jatuh tempo 13 hari.</div>
         </div>
         <div class="anomali-card anomali-nominal" id="anomaliCardNominal" onclick="selectAnomaliCategory('nominalDiff')" title="Klik untuk menampilkan hanya kategori ini">
           <div class="anomali-card-title">🟠 NOMINAL BERBEDA</div>
@@ -1647,12 +1647,12 @@
           <div class="anomali-card-title">🔵 TIDAK ADA DI DATA PENJUALAN</div>
           <div class="anomali-card-value" id="anomaliCashOnlyCount">0</div>
           <div class="anomali-card-sub" id="anomaliCashOnlyNominal">Rp 0</div>
-          <div class="anomali-card-note">Ada di Cash Inflow, tetapi tidak ditemukan di Data Penjualan.</div>
+          <div class="anomali-card-note">Ada di Uang Masuk, tetapi tidak ditemukan di Data Penjualan.</div>
         </div>
       </div>
 
       <div class="anomali-section anomali-legacy" id="anomaliSalesOnlySection">
-        <div class="anomali-section-title">🔴 TIDAK ADA DI CASH INFLOW <span id="anomaliSalesOnlyTitleCount">0</span></div>
+        <div class="anomali-section-title">🔴 TIDAK ADA DI UANG MASUK <span id="anomaliSalesOnlyTitleCount">0</span></div>
         <div class="anomali-subtabs" id="anomaliSalesOnlySubtabs">
           <button type="button" class="anomali-subtab" data-sub="overdue" onclick="selectSalesOnlySubtab('overdue')">
             <span class="sublabel">🔴 Sudah Jatuh Tempo</span>
@@ -1679,7 +1679,7 @@
         <div class="anomali-section-title">🟡 PERLU VERIFIKASI <span id="anomaliNominalTitleCount">0</span></div>
         <div class="table-wrap" style="display:block;">
           <table class="anomali-detail-table">
-            <thead><tr><th>FAKTUR</th><th>NOMINAL PENJUALAN</th><th>NOMINAL CASH INFLOW</th><th>SELISIH</th><th>HASIL</th><th>KET</th></tr></thead>
+            <thead><tr><th>FAKTUR</th><th>NOMINAL PENJUALAN</th><th>NOMINAL UANG MASUK</th><th>SELISIH</th><th>HASIL</th><th>KET</th></tr></thead>
             <tbody id="anomaliNominalBody"></tbody>
           </table>
         </div>
@@ -1689,7 +1689,7 @@
         <div class="anomali-section-title">🔴 CUSTOMER / ALAMAT BERBEDA <span id="anomaliIdentityTitleCount">0</span></div>
         <div class="table-wrap" style="display:block;">
           <table class="anomali-detail-table">
-            <thead><tr><th>FAKTUR</th><th>CUSTOMER PENJUALAN</th><th>CUSTOMER CASH INFLOW</th><th>ALAMAT PENJUALAN</th><th>ALAMAT CASH INFLOW</th><th>NOMINAL PENJUALAN</th><th>NOMINAL CASH INFLOW</th><th>HASIL</th><th>KET</th></tr></thead>
+            <thead><tr><th>FAKTUR</th><th>CUSTOMER PENJUALAN</th><th>CUSTOMER UANG MASUK</th><th>ALAMAT PENJUALAN</th><th>ALAMAT UANG MASUK</th><th>NOMINAL PENJUALAN</th><th>NOMINAL UANG MASUK</th><th>HASIL</th><th>KET</th></tr></thead>
             <tbody id="anomaliIdentityBody"></tbody>
           </table>
         </div>
@@ -1699,7 +1699,7 @@
         <div class="anomali-section-title">🔵 TIDAK ADA DI DATA PENJUALAN <span id="anomaliCashOnlyTitleCount">0</span></div>
         <div class="table-wrap" style="display:block;">
           <table class="anomali-detail-table">
-            <thead><tr><th>FAKTUR CASH INFLOW</th><th>NOMINAL CASH INFLOW</th><th>HASIL</th><th>KET</th></tr></thead>
+            <thead><tr><th>FAKTUR UANG MASUK</th><th>NOMINAL UANG MASUK</th><th>HASIL</th><th>KET</th></tr></thead>
             <tbody id="anomaliCashOnlyBody"></tbody>
           </table>
         </div>
@@ -1888,7 +1888,7 @@
         <div class="modal-h">
           <div>
             <h2 id="rekDetailTitle">Cek Rekonsiliasi</h2>
-            <div class="sub" id="rekDetailSub">Detail pencocokan Cash Inflow vs Data Penjualan</div>
+            <div class="sub" id="rekDetailSub">Detail pencocokan Uang Masuk vs Data Penjualan</div>
           </div>
           <button class="modal-close" onclick="closeRekDetailModal()">Tutup</button>
         </div>
@@ -2071,14 +2071,28 @@
     }
 
     async function deleteAllRowsFromCloud(table) {
-      if (!isCloudAllowed()) { setSyncStatus('📴 Mode Offline aktif — tidak menghapus data cloud'); return; }
+      if (!isCloudAllowed()) { setSyncStatus('📴 Mode Offline aktif — tidak menghapus data cloud'); return false; }
       try {
         setSyncStatus('⏳ Menghapus data di cloud...');
-        const { error } = await sb.from(table).delete().not('row_key', 'is', null);
-        if (error) { setSyncStatus('⚠️ Gagal hapus cloud: ' + error.message); return; }
-        setSyncStatus('✅ Data cloud dihapus ' + new Date().toLocaleTimeString('id-ID'));
+        // Hapus berulang per batch (select keys lalu delete .in) supaya andal
+        // di Supabase/PostgREST (bulk delete tanpa filter sering gagal / dibatasi RLS).
+        let totalDeleted = 0;
+        for (let guard = 0; guard < 200; guard++) {
+          const { data, error: selErr } = await sb.from(table).select('row_key').limit(1000);
+          if (selErr) { setSyncStatus('⚠️ Gagal hapus cloud: ' + selErr.message); return false; }
+          if (!data || !data.length) break;
+          const keys = data.map(d => d.row_key).filter(Boolean);
+          if (!keys.length) break;
+          const { error } = await sb.from(table).delete().in('row_key', keys);
+          if (error) { setSyncStatus('⚠️ Gagal hapus cloud: ' + error.message); return false; }
+          totalDeleted += keys.length;
+          setSyncStatus('⏳ Menghapus data di cloud… ' + totalDeleted.toLocaleString('id-ID') + ' baris');
+        }
+        setSyncStatus('✅ Data cloud dihapus (' + totalDeleted.toLocaleString('id-ID') + ' baris) · ' + new Date().toLocaleTimeString('id-ID'));
+        return true;
       } catch (err) {
         setSyncStatus('⚠️ Gagal hapus cloud: ' + err.message);
+        return false;
       }
     }
 
@@ -2151,8 +2165,8 @@
       } catch (err) {
         console.warn('Gagal hapus data di IndexedDB:', err);
       }
-      pushStateToCloud('cash_inflow', []); // kompatibilitas blob lama (kosongkan juga)
-      deleteAllRowsFromCloud(CASH_TABLE);
+      try { await pushStateToCloud('cash_inflow', []); } catch (e) {} // kompatibilitas blob lama
+      return await deleteAllRowsFromCloud(CASH_TABLE);
     }
 
     const DB_KEY_SALES = 'salesRows';
@@ -2199,8 +2213,8 @@
       } catch (err) {
         console.warn('Gagal hapus data penjualan di IndexedDB:', err);
       }
-      pushStateToCloud('sales', []); // kompatibilitas blob lama (kosongkan juga)
-      deleteAllRowsFromCloud(SALES_TABLE);
+      try { await pushStateToCloud('sales', []); } catch (e) {} // kompatibilitas blob lama
+      return await deleteAllRowsFromCloud(SALES_TABLE);
     }
 
     const fileInput = document.getElementById('fileInput');
@@ -2444,7 +2458,7 @@
       body.innerHTML = dataCocokRows.map((x,i)=>'<tr><td class="faktur">'+esc(x.salesNo||'—')+'</td><td class="faktur">'+esc(x.cashNo||'—')+'</td><td>'+esc(x.customer||'—')+'</td><td>'+esc(x.alamat||'—')+'</td><td class="num">Rp '+Math.round(Number(x.salesNominal)||0).toLocaleString('id-ID')+'</td><td class="num">Rp '+Math.round(Number(x.cashNominal)||0).toLocaleString('id-ID')+'</td><td>'+esc(x.reason||'Disetujui manual dari Rekonsiliasi')+'</td><td><button class="cocok-remove" onclick="removeFromDataCocok('+i+')">Hapus</button></td></tr>').join('');
     }
 
-    // ---- Rekonsiliasi faktur Penjualan vs Cash Inflow ----
+    // ---- Rekonsiliasi faktur Penjualan vs Uang Masuk ----
     let rekFilterInitialized = false;
     let rekAnomalyRows = [];
     let rekAnomalyMonth = 'all';
@@ -2505,7 +2519,7 @@
         const ia = monthOrder.indexOf(a), ib = monthOrder.indexOf(b);
         return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
       });
-      // Saat pertama kali dibuka, Rekonsiliasi WAJIB mengikuti bulan aktif di Cash Inflow.
+      // Saat pertama kali dibuka, Rekonsiliasi WAJIB mengikuti bulan aktif di Uang Masuk.
       // Jangan mengunci ke "Semua Bulan" ketika render pertama terjadi sebelum data selesai dimuat.
       const cashMonth = document.getElementById('filterMonth')?.value || latestMonth() || 'all';
       const currentFilter = filter.value || 'all';
@@ -2642,7 +2656,7 @@
           tidak++;
           tidakSales += salesNominal;
           category = 'salesOnly';
-          ket += 'Tidak ada di Cash Inflow';
+          ket += 'Tidak ada di Uang Masuk';
         } else if (isRekManualApproved(pair.salesNo || no, pair.cashNo || no)) {
           // Persetujuan manual mengoverride hasil pemeriksaan sebelumnya.
           // Baris langsung masuk ke tabel COCOK utama, tanpa membuat tabel baru.
@@ -2667,7 +2681,7 @@
           verifikasiCash += cashNominal;
           category = 'nominalDiff';
           status = 'PERLU VERIFIKASI';
-          ket += 'Customer + Alamat sesuai, No Faktur berbeda (Penjualan ' + pair.salesNo + ' · Cash Inflow ' + pair.cashNo + ')';
+          ket += 'Customer + Alamat sesuai, No Faktur berbeda (Penjualan ' + pair.salesNo + ' · Uang Masuk ' + pair.cashNo + ')';
           if (!nominalSama) ket += ' · Nominal berbeda';
         } else {
           // Jika No Faktur + Customer + Alamat cocok, transaksi dianggap COCOK.
@@ -2738,10 +2752,10 @@
       });
       rekLastRowsData = rekRowsData;
 
-      // NOMINAL REKONSILIASI harus berbasis uang Cash Inflow:
-      // COCOK + TIDAK COCOK = TOTAL CASH INFLOW.
+      // NOMINAL REKONSILIASI harus berbasis uang Uang Masuk:
+      // COCOK + TIDAK COCOK = TOTAL UANG MASUK.
       // Jadi TIDAK COCOK bukan selisih Penjualan vs Cash, melainkan
-      // total uang Cash Inflow dari faktur yang statusnya tidak cocok.
+      // total uang Uang Masuk dari faktur yang statusnya tidak cocok.
       rekTotalRowHtml = '<tr class="rek-total">' +
         '<td>TOTAL: ' + visibleFaktur.length.toLocaleString('id-ID') + ' FAKTUR</td>' +
         '<td class="rek-money">' + totalSales.toLocaleString('id-ID') + '</td>' +
@@ -2749,7 +2763,7 @@
         '<td class="rek-money">' + totalCash.toLocaleString('id-ID') + '</td>' +
         '<td class="rek-ok"><b>Rp ' + cocokCash.toLocaleString('id-ID') + '</b></td>' +
         '<td class="rek-no"><b>Rp ' + tidakCash.toLocaleString('id-ID') + '</b></td>' +
-        '<td>Cash Inflow = COCOK + TIDAK COCOK<br><span style="font-weight:500;font-size:.68rem">Rp ' + cocokCash.toLocaleString('id-ID') + ' + Rp ' + tidakCash.toLocaleString('id-ID') + ' = Rp ' + totalCash.toLocaleString('id-ID') + '</span></td>' +
+        '<td>Uang Masuk = COCOK + TIDAK COCOK<br><span style="font-weight:500;font-size:.68rem">Rp ' + cocokCash.toLocaleString('id-ID') + ' + Rp ' + tidakCash.toLocaleString('id-ID') + ' = Rp ' + totalCash.toLocaleString('id-ID') + '</span></td>' +
       '</tr>';
 
       // Terapkan filter kartu status setelah seluruh baris tabel selesai dibuat.
@@ -2770,7 +2784,7 @@
         setSum('rekSumTidak', 'Rp ' + tidakCash.toLocaleString('id-ID'));
         const note = document.getElementById('rekSumNote');
         if (note) {
-          note.textContent = 'Cash Inflow = COCOK + PERLU VERIFIKASI + TIDAK COCOK → Rp ' +
+          note.textContent = 'Uang Masuk = COCOK + PERLU VERIFIKASI + TIDAK COCOK → Rp ' +
             cocokCash.toLocaleString('id-ID') + ' + Rp ' + verifikasiCash.toLocaleString('id-ID') + ' + Rp ' + tidakCash.toLocaleString('id-ID') +
             ' = Rp ' + totalCash.toLocaleString('id-ID');
         }
@@ -3044,7 +3058,7 @@
         return {
           payment: payment || '—',
           dueDate: null,
-          status: isCash ? 'CASH — BELUM ADA DI CASH INFLOW' : 'PEMBAYARAN TIDAK TERDETEKSI',
+          status: isCash ? 'CASH — BELUM ADA DI UANG MASUK' : 'PEMBAYARAN TIDAK TERDETEKSI',
           statusClass: isCash ? 'rek-no' : 'muted',
           days: null,
           isTempo: false,
@@ -3060,7 +3074,7 @@
       const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
       const diffDays = Math.round((todayOnly - dueDate) / 86400000);
       if (diffDays > 0) {
-        return { payment: payment || 'Tempo', dueDate, status:'SUDAH JATUH TEMPO — BELUM ADA DI CASH INFLOW · Overdue ' + diffDays + ' hari', statusClass:'rek-no', days:diffDays, isTempo:true, isCash:false };
+        return { payment: payment || 'Tempo', dueDate, status:'SUDAH JATUH TEMPO — BELUM ADA DI UANG MASUK · Overdue ' + diffDays + ' hari', statusClass:'rek-no', days:diffDays, isTempo:true, isCash:false };
       }
       if (diffDays === 0) {
         return { payment: payment || 'Tempo', dueDate, status:'JATUH TEMPO HARI INI', statusClass:'rek-no', days:0, isTempo:true, isCash:false };
@@ -3105,27 +3119,27 @@
       parts.push('No Faktur: ' + (no || '—'));
       if (customerSales || customerCash) {
         if (customerSales && customerCash && normAnomaliText(customerSales) !== normAnomaliText(customerCash)) {
-          parts.push('Customer berbeda: Penjualan = ' + customerSales + ' | Cash Inflow = ' + customerCash);
+          parts.push('Customer berbeda: Penjualan = ' + customerSales + ' | Uang Masuk = ' + customerCash);
         } else {
           parts.push('Customer: ' + (customerSales || customerCash));
         }
       }
       if (alamatSales || alamatCash) {
         if (alamatSales && alamatCash && normAnomaliText(alamatSales) !== normAnomaliText(alamatCash)) {
-          parts.push('Alamat berbeda: Penjualan = ' + alamatSales + ' | Cash Inflow = ' + alamatCash);
+          parts.push('Alamat berbeda: Penjualan = ' + alamatSales + ' | Uang Masuk = ' + alamatCash);
         } else {
           parts.push('Alamat: ' + (alamatSales || alamatCash));
         }
       }
       parts.push('Produk: ' + products);
       parts.push('Nominal Penjualan: ' + rekMoney(salesTotal));
-      parts.push('Nominal Cash Inflow: ' + rekMoney(cashTotal));
+      parts.push('Nominal Uang Masuk: ' + rekMoney(cashTotal));
       parts.push('Selisih: ' + rekMoney(Math.abs(salesTotal - cashTotal)));
 
       if (!sales.length) {
-        parts.push('Hasil: Faktur ada di Cash Inflow, tetapi tidak ditemukan di Data Penjualan.');
+        parts.push('Hasil: Faktur ada di Uang Masuk, tetapi tidak ditemukan di Data Penjualan.');
       } else if (!cash.length) {
-        parts.push('Hasil: Faktur ada di Data Penjualan, tetapi tidak ditemukan di Cash Inflow.');
+        parts.push('Hasil: Faktur ada di Data Penjualan, tetapi tidak ditemukan di Uang Masuk.');
       } else if (Math.abs(salesTotal - cashTotal) >= 0.5) {
         parts.push('Hasil: No Faktur ditemukan, tetapi nominal tidak sama.');
       } else {
@@ -3204,7 +3218,7 @@
 
       if (info) {
         info.innerHTML = 'Pemeriksaan <strong>TIDAK COCOK</strong> · ' +
-          rows.length.toLocaleString('id-ID') + ' faktur · Nominal Cash Inflow: <strong>' + fmtRp(totalCash) + '</strong> · Keterangan diperkuat dengan Customer, Alamat, Produk, dan Nominal';
+          rows.length.toLocaleString('id-ID') + ' faktur · Nominal Uang Masuk: <strong>' + fmtRp(totalCash) + '</strong> · Keterangan diperkuat dengan Customer, Alamat, Produk, dan Nominal';
       }
     }
 
@@ -3249,7 +3263,7 @@
       set('anomaliCollectionCashOnlyCount', cashonly.length.toLocaleString('id-ID'));
 
       set('anomaliCollectionMissingMeta', missing.length.toLocaleString('id-ID') + ' faktur · ' + fmtRp(missing.reduce((a,x)=>a+(Number(x.salesNominal)||0),0)));
-      set('anomaliCollectionTitipMeta', titip.length.toLocaleString('id-ID') + ' faktur · ' + fmtRp(titip.reduce((a,x)=>a+(Number(x.cashNominal)||0),0)) + ' Cash Inflow');
+      set('anomaliCollectionTitipMeta', titip.length.toLocaleString('id-ID') + ' faktur · ' + fmtRp(titip.reduce((a,x)=>a+(Number(x.cashNominal)||0),0)) + ' Uang Masuk');
       set('anomaliCollectionIdentityMeta', identity.length.toLocaleString('id-ID') + ' faktur');
       set('anomaliCollectionFakturMeta', faktur.length.toLocaleString('id-ID') + ' pasangan');
       set('anomaliCollectionCashOnlyMeta', cashonly.length.toLocaleString('id-ID') + ' faktur · ' + fmtRp(cashonly.reduce((a,x)=>a+(Number(x.cashNominal)||0),0)));
@@ -3268,12 +3282,12 @@
             '<td>' + esc(s.customer || '—') + '</td><td>' + esc(s.alamat || '—') + '</td>' +
             '<td>' + esc(s.tanggal || '—') + '</td><td>' + esc(s.pembayaran || '—') + '</td>' +
             '<td class="rek-money">' + fmtRp(x.salesNominal) + '</td><td>' + esc(tempo.status || '—') + '</td>' +
-            '<td class="rek-ket">Faktur ada di Data Penjualan, belum ditemukan di Cash Inflow</td></tr>';
+            '<td class="rek-ket">Faktur ada di Data Penjualan, belum ditemukan di Uang Masuk</td></tr>';
         });
         if (missingVirtual) missingVirtual.setData(wrapRowsForVirtual(htmlRows));
         else if (missingBody) missingBody.innerHTML = htmlRows.join('');
       } else {
-        if (missingBody) missingBody.innerHTML = empty(8, 'Tidak ada faktur Penjualan yang belum ditemukan di Cash Inflow.');
+        if (missingBody) missingBody.innerHTML = empty(8, 'Tidak ada faktur Penjualan yang belum ditemukan di Uang Masuk.');
         if (missingVirtual) missingVirtual.setData([]);
       }
 
@@ -3348,12 +3362,12 @@
             '<td class="faktur"><span class="rek-ket-click" onclick="' + click(x.salesNo,x.cashNo||x.no) + '">' + esc(x.cashNo||x.no) + '</span></td>' +
             '<td>' + esc(x.customerCash || c.toko || '—') + '</td><td>' + esc(x.alamatCash || c.alamat || '—') + '</td>' +
             '<td class="rek-money">' + fmtRp(x.cashNominal) + '</td><td>' + esc(c.tanggal || '—') + '</td>' +
-            '<td class="rek-ket">Ada di Cash Inflow, tetapi tidak ditemukan di Data Penjualan</td></tr>';
+            '<td class="rek-ket">Ada di Uang Masuk, tetapi tidak ditemukan di Data Penjualan</td></tr>';
         });
         if (cashOnlyVirtual) cashOnlyVirtual.setData(wrapRowsForVirtual(htmlRows));
         else if (cashBody) cashBody.innerHTML = htmlRows.join('');
       } else {
-        if (cashBody) cashBody.innerHTML = empty(6, 'Tidak ada Cash Inflow tanpa faktur Data Penjualan.');
+        if (cashBody) cashBody.innerHTML = empty(6, 'Tidak ada Uang Masuk tanpa faktur Data Penjualan.');
         if (cashOnlyVirtual) cashOnlyVirtual.setData([]);
       }
 
@@ -3472,10 +3486,14 @@
 
     // Handle file input from both buttons
     fileInput.addEventListener('change', e => {
-      if (e.target.files.length) handleFiles(e.target.files);
+      if (e.target.files.length) {
+        handleFiles(e.target.files).finally(() => { e.target.value = ''; });
+      }
     });
     fileInputMain.addEventListener('change', e => {
-      if (e.target.files.length) handleFiles(e.target.files);
+      if (e.target.files.length) {
+        handleFiles(e.target.files).finally(() => { e.target.value = ''; });
+      }
     });
     const fileInputJson = document.getElementById('fileInputJson');
     if (fileInputJson) {
@@ -3496,26 +3514,49 @@
     document.getElementById('filterSection').addEventListener('change', doSearch);
     document.getElementById('filterStatus').addEventListener('change', doSearch);
 
-    function clearData() {
-      if (!confirm('Yakin mau HAPUS SEMUA data Cash Inflow?\n\nIni akan menghapus data untuk SEMUA orang yang pakai aplikasi ini (tersinkron ke cloud) dan TIDAK BISA dibatalkan.\n\nKalau tidak yakin, tekan Cancel.')) return;
-      allRows = [];
-      invalidateFakturIndex();
-      clearRowsInDB();
-      fileNameEl.textContent = 'Belum ada file diupload';
-      document.getElementById('fakturCards').classList.remove('show');
-      searchBar.classList.remove('show');
-      tableWrap.style.display = 'none';
-      resultInfo.style.display = 'none';
-      dailyPanel.style.display = 'none';
-      emptyState.style.display = 'block';
-      document.getElementById('clearBtn').style.display = 'none';
-      fileInput.value = '';
-      fileInputMain.value = '';
-      document.getElementById('dailyBody').innerHTML = 
-        '<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--muted);cursor:default;">' +
-        'Belum ada data. Upload file Excel untuk mulai melihat ringkasan.' +
-        '</td></tr>';
-      document.getElementById('filterMonth').innerHTML = '<option value="all">Semua Bulan</option>';
+    // Flag: tahan event realtime agar tidak mengembalikan data saat proses hapus sengaja
+    let suppressRealtimeCash = false;
+    let suppressRealtimeSales = false;
+
+    async function clearData() {
+      if (!confirm('Yakin mau HAPUS SEMUA data Uang Masuk?\n\nIni akan menghapus data untuk SEMUA orang yang pakai aplikasi ini (tersinkron ke cloud) dan TIDAK BISA dibatalkan.\n\nKalau tidak yakin, tekan Cancel.')) return;
+      suppressRealtimeCash = true;
+      try {
+        allRows = [];
+        invalidateFakturIndex();
+        fileNameEl.textContent = 'Belum ada file diupload';
+        document.getElementById('fakturCards').classList.remove('show');
+        searchBar.classList.remove('show');
+        tableWrap.style.display = 'none';
+        resultInfo.style.display = 'none';
+        dailyPanel.style.display = 'none';
+        emptyState.style.display = 'block';
+        document.getElementById('clearBtn').style.display = 'none';
+        fileInput.value = '';
+        fileInputMain.value = '';
+        document.getElementById('dailyBody').innerHTML =
+          '<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--muted);cursor:default;">' +
+          'Belum ada data. Upload file Excel untuk mulai melihat ringkasan.' +
+          '</td></tr>';
+        document.getElementById('filterMonth').innerHTML = '<option value="all">Semua Bulan</option>';
+        try {
+          if (typeof fakturVirtual !== 'undefined' && fakturVirtual && fakturVirtual.setData) fakturVirtual.setData([]);
+        } catch (e) {}
+        try { renderRekonsiliasi(); } catch (e) {}
+        try { renderDataCocok(); } catch (e) {}
+        try { renderCekAnomali(); } catch (e) {}
+        try { renderDataAnomali(); } catch (e) {}
+
+        const ok = await clearRowsInDB();
+        if (ok === false && isCloudAllowed()) {
+          alert('Data lokal sudah dihapus, tetapi GAGAL menghapus data di cloud.\n\nCek status sync di bawah. Saat refresh, data cloud bisa muncul lagi.\n\nCoba Mode Offline → hapus lagi, atau periksa kebijakan RLS Supabase (izin DELETE).');
+        } else {
+          setSyncStatus('✅ Data Uang Masuk dihapus · ' + new Date().toLocaleTimeString('id-ID'));
+        }
+      } finally {
+        // Tahan sebentar agar event DELETE realtime yang masih antri tidak mengisi ulang
+        setTimeout(() => { suppressRealtimeCash = false; }, 2500);
+      }
     }
 
     async function handleFiles(fileList) {
@@ -3569,19 +3610,29 @@
 
       loading.textContent = '';
       loading.style.display = 'none';
-      fileNameEl.textContent = names.join(', ');
-      document.getElementById('clearBtn').style.display = 'block';
+      fileNameEl.textContent = names.join(', ') || '—';
+      document.getElementById('clearBtn').style.display = allRows.length ? 'block' : 'none';
       invalidateFakturIndex();
 
       if (allRows.length === 0) {
         emptyState.style.display = 'block';
         emptyState.querySelector('.hint').textContent = 'Tidak ditemukan data faktur. Pastikan format sheet berisi kolom No Faktur.';
+        alert('Tidak ada baris yang berhasil dibaca dari file. Periksa format Excel (kolom No Faktur, dll).');
         return;
+      }
+      if (added === 0) {
+        setSyncStatus('ℹ️ Tidak ada baris baru — semua baris di file sudah ada di data (duplikat dilewati)');
+        alert('Upload selesai, tetapi TIDAK ada baris baru yang masuk.\n\nSemua baris di file sudah ada di data (dianggap duplikat).\n\nJika Anda baru saja menekan Hapus Data tetapi data masih muncul, hapus gagal di cloud — coba Hapus lagi atau Mode Offline dulu, lalu upload ulang.');
+      } else {
+        setSyncStatus('✅ +' + added.toLocaleString('id-ID') + ' baris baru dari upload · total ' + allRows.length.toLocaleString('id-ID'));
       }
       showSummary();
       searchBar.classList.add('show');
       saveRowsToDB(newRowsThisUpload);
       document.getElementById('tabsBar').style.display = 'flex';
+      try { renderRekonsiliasi(); } catch (e) {}
+      try { renderCekAnomali(); } catch (e) {}
+      try { renderDataAnomali(); } catch (e) {}
     }
 
     const BULAN = {
@@ -4534,7 +4585,7 @@
           : Array.isArray(data.salesRows) ? data.salesRows : [];
 
         if (!cash.length && !sales.length) {
-          alert('File JSON tidak berisi data Cash Inflow / Penjualan.');
+          alert('File JSON tidak berisi data Uang Masuk / Penjualan.');
           return;
         }
 
@@ -4559,44 +4610,58 @@
           doSalesSearch();
         }
         document.getElementById('tabsBar').style.display = 'flex';
-        alert('Backup berhasil dimuat.\nCash Inflow: ' + cash.length.toLocaleString('id-ID') + ' baris\nPenjualan: ' + sales.length.toLocaleString('id-ID') + ' baris');
+        alert('Backup berhasil dimuat.\nUang Masuk: ' + cash.length.toLocaleString('id-ID') + ' baris\nPenjualan: ' + sales.length.toLocaleString('id-ID') + ' baris');
       } catch (err) {
         console.error(err);
         alert('Gagal memuat JSON: ' + (err.message || err));
       }
     }
 
-    function clearSalesData() {
+    async function clearSalesData() {
       if (!confirm('Yakin mau HAPUS SEMUA data Penjualan?\n\nIni akan menghapus data untuk SEMUA orang yang pakai aplikasi ini (tersinkron ke cloud) dan TIDAK BISA dibatalkan.\n\nKalau tidak yakin, tekan Cancel.')) return;
-      salesRows = [];
-      lastSalesFiltered = [];
-      lastProfitProdukRows = [];
-      lastProfitPayRows = [];
-      lastProfitSalesRows = [];
-      clearSalesInDB();
-      salesFileNameEl.textContent = 'Belum ada file diupload';
-      salesTableWrap.style.display = 'none';
-      salesResultInfo.style.display = 'none';
-      document.getElementById('salesCards').classList.remove('show');
-      document.getElementById('salesSubtabs').classList.remove('show');
-      document.getElementById('profitProdukWrap').classList.remove('show');
-      const ppw = document.getElementById('profitPayWrap');
-      if (ppw) ppw.classList.remove('show');
-      document.getElementById('profitSalesWrap').classList.remove('show');
-      currentSalesSub = 'transaksi';
-      document.getElementById('subBtnTransaksi').classList.add('active');
-      document.getElementById('subBtnProduk').classList.remove('active');
-      const sbp = document.getElementById('subBtnPay');
-      if (sbp) sbp.classList.remove('active');
-      document.getElementById('subBtnSales').classList.remove('active');
-      salesEmptyState.style.display = 'block';
-      salesEmptyState.querySelector('.hint').textContent = 'Kolom: Tanggal, No.Faktur, Produk, Jumlah, Satuan, Harga Jual, Disc, Total, Sales, Customer, Alamat, Pembayaran, Harga Beli.\nData diproses di browser Anda.';
-      document.getElementById('clearSalesBtn').style.display = 'none';
-      document.getElementById('salesSearchInput').value = '';
-      document.getElementById('filterSalesMonth').innerHTML = '<option value="all">Semua Bulan</option>';
-      document.getElementById('filterSalesPembayaran').innerHTML = '<option value="all">Semua Pembayaran</option>';
-      document.getElementById('filterSalesSales').innerHTML = '<option value="all">Semua Sales</option>';
-      fileInputSales.value = '';
+      suppressRealtimeSales = true;
+      try {
+        salesRows = [];
+        lastSalesFiltered = [];
+        lastProfitProdukRows = [];
+        lastProfitPayRows = [];
+        lastProfitSalesRows = [];
+        salesFileNameEl.textContent = 'Belum ada file diupload';
+        salesTableWrap.style.display = 'none';
+        salesResultInfo.style.display = 'none';
+        document.getElementById('salesCards').classList.remove('show');
+        document.getElementById('salesSubtabs').classList.remove('show');
+        document.getElementById('profitProdukWrap').classList.remove('show');
+        const ppw = document.getElementById('profitPayWrap');
+        if (ppw) ppw.classList.remove('show');
+        document.getElementById('profitSalesWrap').classList.remove('show');
+        currentSalesSub = 'transaksi';
+        document.getElementById('subBtnTransaksi').classList.add('active');
+        document.getElementById('subBtnProduk').classList.remove('active');
+        const sbp = document.getElementById('subBtnPay');
+        if (sbp) sbp.classList.remove('active');
+        document.getElementById('subBtnSales').classList.remove('active');
+        salesEmptyState.style.display = 'block';
+        salesEmptyState.querySelector('.hint').textContent = 'Kolom: Tanggal, No.Faktur, Produk, Jumlah, Satuan, Harga Jual, Disc, Total, Sales, Customer, Alamat, Pembayaran, Harga Beli.\nData diproses di browser Anda.';
+        document.getElementById('clearSalesBtn').style.display = 'none';
+        document.getElementById('salesSearchInput').value = '';
+        document.getElementById('filterSalesMonth').innerHTML = '<option value="all">Semua Bulan</option>';
+        document.getElementById('filterSalesPembayaran').innerHTML = '<option value="all">Semua Pembayaran</option>';
+        document.getElementById('filterSalesSales').innerHTML = '<option value="all">Semua Sales</option>';
+        fileInputSales.value = '';
+        try { renderRekonsiliasi(); } catch (e) {}
+        try { renderCekAnomali(); } catch (e) {}
+        try { renderDataAnomali(); } catch (e) {}
+
+        const ok = await clearSalesInDB();
+        if (ok === false && isCloudAllowed()) {
+          alert('Data penjualan lokal sudah dihapus, tetapi GAGAL menghapus di cloud.\n\nSaat refresh, data cloud bisa muncul lagi. Cek status sync / RLS DELETE.');
+        } else {
+          setSyncStatus('✅ Data Penjualan dihapus · ' + new Date().toLocaleTimeString('id-ID'));
+        }
+      } finally {
+        setTimeout(() => { suppressRealtimeSales = false; }, 2500);
+      }
     }
 
     function filterBySheet(sheet) {
@@ -4699,7 +4764,7 @@
         '<div class="rek-compare-label">' + esc(label) + '</div>' +
         '<div class="rek-compare-row">' +
           '<div class="rek-compare-side"><div class="rek-compare-label">Data Penjualan</div><div class="rek-compare-value">' + d.left + '</div></div>' +
-          '<div class="rek-compare-side"><div class="rek-compare-label">Cash Inflow</div><div class="rek-compare-value">' + d.right + '</div></div>' +
+          '<div class="rek-compare-side"><div class="rek-compare-label">Uang Masuk</div><div class="rek-compare-value">' + d.right + '</div></div>' +
         '</div>' +
         (isDifferent ? '<div class="rek-diff-note">🔴 ' + esc(d.note) + '</div>' : '') +
       '</div>';
@@ -4740,9 +4805,9 @@
       let statusTitle = '🔴 TIDAK COCOK';
       let statusDesc = '';
       if (!sales.length) {
-        statusDesc = 'No Faktur Cash Inflow tidak ditemukan di Data Penjualan.';
+        statusDesc = 'No Faktur Uang Masuk tidak ditemukan di Data Penjualan.';
       } else if (!cash.length) {
-        statusDesc = 'No Faktur Data Penjualan tidak ditemukan di Cash Inflow.';
+        statusDesc = 'No Faktur Data Penjualan tidak ditemukan di Uang Masuk.';
       } else if (!customerMatch || !alamatMatch) {
         const reasons = [];
         if (!customerMatch) reasons.push('Customer berbeda');
@@ -4785,7 +4850,7 @@
             '</div>' +
           '</div>' +
           '<div class="rek-detail-card">' +
-            '<h3>💰 Data Cash Inflow</h3>' +
+            '<h3>💰 Data Uang Masuk</h3>' +
             '<div class="rek-detail-fields">' +
               rekField('No Faktur DTH', c0.faktur || no || '—') +
               rekField('Nama Outlet', c0.toko || '—') +
@@ -4823,14 +4888,14 @@
           (sales.length ? sales.map(r => '<tr><td>' + esc(r.noFaktur) + '</td><td>' + esc(r.tanggal) + '</td><td>' + esc(r.produk) + '</td><td class="num">' + esc(String(r.jumlah || 0)) + '</td><td class="num">' + rekMoney(r.total) + '</td><td>' + esc(r.pembayaran || '—') + '</td></tr>').join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted)">Tidak ada data penjualan.</td></tr>') +
           '</tbody></table>' +
         '</div>' +
-        '<div style="font-size:.8rem;font-weight:800;margin:4px 0 8px;">💵 Riwayat Cash Inflow</div>' +
+        '<div style="font-size:.8rem;font-weight:800;margin:4px 0 8px;">💵 Riwayat Uang Masuk</div>' +
         '<div style="overflow-x:auto;">' +
           '<table class="hist-table"><thead><tr><th>Tanggal</th><th>Bagian</th><th>Faktur</th><th>Outlet</th><th>Alamat</th><th class="num">Tagihan</th><th class="num">Cash</th><th class="num">Transfer</th><th class="num">Uang Masuk</th></tr></thead><tbody>' +
           (cash.length ? cash.map(r => {
             const cashVal = (Number(r.minyakCash)||0) + (Number(r.rupaCash)||0);
             const tfVal = (Number(r.minyakTf)||0) + (Number(r.rupaTf)||0);
             return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.section) + '</td><td>' + esc(r.faktur || '—') + '</td><td>' + esc(r.toko || '—') + '</td><td>' + esc(r.alamat || '—') + '</td><td class="num">' + rekMoney(r.tagihan) + '</td><td class="num">' + rekMoney(cashVal) + '</td><td class="num">' + rekMoney(tfVal) + '</td><td class="num"><strong>' + rekMoney(cashVal + tfVal) + '</strong></td></tr>';
-          }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted)">Tidak ada data Cash Inflow.</td></tr>') +
+          }).join('') : '<tr><td colspan="9" style="text-align:center;color:var(--muted)">Tidak ada data Uang Masuk.</td></tr>') +
           '</tbody></table>' +
         '</div>';
       currentModalCocokItem = {
@@ -5055,7 +5120,7 @@
       return r;
     }
 
-    // ---- Terapkan data cash inflow (dari cloud/lokal/realtime) ke UI ----
+    // ---- Terapkan data uang masuk (dari cloud/lokal/realtime) ke UI ----
     function applyCashData(rows) {
       allRows = (rows || []).map(normalizeCashRole);
       invalidateFakturIndex();
@@ -5145,11 +5210,13 @@
       try { sb.channel('datacenter-sync').unsubscribe(); } catch (e) {}
       sb.channel('datacenter-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: CASH_TABLE }, payload => {
+          if (suppressRealtimeCash) return; // sedang proses hapus lokal — jangan isi ulang dari cloud
           if (payload.eventType === 'DELETE') {
             // Semua/beberapa baris dihapus (mis. tombol Hapus Data) -> muat ulang penuh biar konsisten.
             pullAllRowsFromCloud(CASH_TABLE).then(rows => {
+              if (suppressRealtimeCash) return;
               applyCashData(rows);
-              setSyncStatus('🔄 Data cash inflow diperbarui oleh rekan kerja · ' + new Date().toLocaleTimeString('id-ID'));
+              setSyncStatus('🔄 Data Uang Masuk diperbarui oleh rekan kerja · ' + new Date().toLocaleTimeString('id-ID'));
             });
             return;
           }
@@ -5162,11 +5229,13 @@
           if (emptyState.style.display !== 'none') applyCashData(allRows); // baris pertama yang masuk
           showSummary();
           if (typeof doSearch === 'function') doSearch();
-          setSyncStatus('🔄 Data cash inflow diperbarui oleh rekan kerja · ' + new Date().toLocaleTimeString('id-ID'));
+          setSyncStatus('🔄 Data Uang Masuk diperbarui oleh rekan kerja · ' + new Date().toLocaleTimeString('id-ID'));
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: SALES_TABLE }, payload => {
+          if (suppressRealtimeSales) return;
           if (payload.eventType === 'DELETE') {
             pullAllRowsFromCloud(SALES_TABLE).then(rows => {
+              if (suppressRealtimeSales) return;
               applySalesData(rows);
               setSyncStatus('🔄 Data penjualan diperbarui oleh rekan kerja · ' + new Date().toLocaleTimeString('id-ID'));
             });
