@@ -450,6 +450,26 @@
       box-shadow: var(--shadow);
     }
     .vrow-spacer td { padding: 0 !important; border: 0 !important; }
+
+    /* Subtotal per faktur: muncul jika No Faktur + Customer + Alamat + Pembayaran + Sales sama */
+    .sales-invoice-total td {
+      background: var(--th-bg);
+      border-top: 2px solid var(--accent);
+      color: var(--text);
+      font-weight: 800;
+      padding: 7px 8px;
+    }
+    .sales-invoice-total .invoice-total-label {
+      color: var(--accent);
+      font-size: .72rem;
+      letter-spacing: .02em;
+    }
+    .sales-invoice-total .invoice-total-value {
+      color: var(--green);
+      font-size: .9rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     th {
       background: var(--th-bg);
@@ -878,6 +898,62 @@
       margin-left: 4px;
       white-space: nowrap;
     }
+
+    /* Data Penjualan — mode kartu per faktur */
+    .sales-view-divider {
+      width:1px; height:24px; background:var(--border); margin:0 2px;
+    }
+    .sales-view-btn {
+      white-space:nowrap;
+    }
+    .sales-view-tools {
+      display: contents;
+    }
+    .sales-card-info { font-size:.78rem; color:var(--muted); margin:6px 0 10px; }
+    .invoice-cards-wrap { display:none; }
+    .invoice-cards-wrap.show { display:block; }
+    .invoice-cards-grid {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:12px;
+    }
+    .invoice-card {
+      background:var(--card); border:1px solid var(--border); border-radius:12px;
+      box-shadow:var(--shadow); overflow:hidden;
+    }
+    .invoice-card-head {
+      padding:11px 13px; border-bottom:1px solid var(--border);
+      background:var(--th-bg);
+    }
+    .invoice-card-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+    .invoice-card-no { font-weight:800; color:var(--accent); font-size:.9rem; }
+    .invoice-card-date { font-size:.72rem; color:var(--muted); margin-top:3px; }
+    .invoice-card-total { text-align:right; white-space:nowrap; }
+    .invoice-card-total .label { font-size:.62rem; color:var(--muted); text-transform:uppercase; }
+    .invoice-card-total .value { font-size:1.08rem; font-weight:900; }
+    .invoice-card-meta { display:grid; grid-template-columns:1fr 1fr; gap:5px 12px; margin-top:8px; font-size:.72rem; }
+    .invoice-card-meta b { color:var(--text); }
+    .invoice-card-products { padding:8px 13px; }
+    .invoice-product {
+      display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px;
+      padding:7px 0; border-bottom:1px dashed var(--border); font-size:.78rem;
+    }
+    .invoice-product:last-child { border-bottom:0; }
+    .invoice-product-name { font-weight:700; }
+    .invoice-product-detail { color:var(--muted); font-size:.7rem; margin-top:2px; }
+    .invoice-product-value { text-align:right; font-weight:800; white-space:nowrap; }
+    .invoice-card-foot {
+      padding:9px 13px; border-top:1px solid var(--border); display:flex;
+      justify-content:space-between; gap:8px; font-size:.72rem; color:var(--muted);
+    }
+    .invoice-card-foot strong { color:var(--text); }
+    .invoice-card-pagination {
+      display:flex; justify-content:center; align-items:center; gap:8px; margin-top:12px;
+    }
+    .invoice-card-pagination button {
+      border:1px solid var(--border); background:var(--card); color:var(--text);
+      border-radius:8px; padding:7px 12px; cursor:pointer; font-weight:700;
+    }
+    .invoice-card-pagination button:disabled { opacity:.45; cursor:not-allowed; }
+    .invoice-card-page { font-size:.75rem; color:var(--muted); min-width:100px; text-align:center; }
 
     /* Mobile Optimization - Tablet & Large Phone (768px) */
     @media (max-width: 768px) {
@@ -1761,7 +1837,23 @@
         <button class="subtab-btn" id="subBtnProduk" onclick="switchSalesSub('produk')">📦 Profit Per Produk</button>
         <button class="subtab-btn" id="subBtnPay" onclick="switchSalesSub('pay')">💳 Profit Per Produk Per Pembayaran</button>
         <button class="subtab-btn" id="subBtnSales" onclick="switchSalesSub('sales')">👤 Profit Per Sales</button>
+        <span class="sales-view-tools">
+          <span class="sales-view-divider"></span>
+          <button type="button" id="salesViewTableBtn" class="subtab-btn sales-view-btn active" onclick="setSalesView('table')">📋 Tabel</button>
+          <button type="button" id="salesViewCardBtn" class="subtab-btn sales-view-btn" onclick="setSalesView('card')">🧾 Kartu</button>
+        </span>
         <button class="subtab-dl" id="btnDlProfit" onclick="downloadCurrentSalesExcel()">⬇ Download Excel</button>
+      </div>
+
+      <div class="sales-card-info" id="salesCardInfo"></div>
+
+      <div class="invoice-cards-wrap" id="invoiceCardsWrap">
+        <div class="invoice-cards-grid" id="invoiceCardsGrid"></div>
+        <div class="invoice-card-pagination" id="invoiceCardPagination" style="display:none;">
+          <button type="button" id="invoicePrevBtn" onclick="changeInvoiceCardPage(-1)">‹ Sebelumnya</button>
+          <span class="invoice-card-page" id="invoiceCardPageLabel">Halaman 1</span>
+          <button type="button" id="invoiceNextBtn" onclick="changeInvoiceCardPage(1)">Berikutnya ›</button>
+        </div>
       </div>
 
       <div class="table-wrap" id="salesTableWrap" style="display: block;">
@@ -1776,6 +1868,7 @@
               <th class="num">Harga Jual</th>
               <th class="num">Disc</th>
               <th class="num">Total</th>
+              <th class="num">Nominal Faktur</th>
               <th>Sales</th>
               <th>Customer</th>
               <th>Alamat</th>
@@ -1783,7 +1876,7 @@
               <th class="num">Harga Beli</th>
             </tr>
           </thead>
-          <tbody id="salesTbody"><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600001</td><td>FITRI BOTOL 800ML</td><td class="num">1</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>215.100</strong></td><td>RAJU</td><td class="toko">TOKO SUMI</td><td class="muted">ARGOPENI</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600001</td><td>FITRI  BOTOL 400ML</td><td class="num">1</td><td>KRT</td><td class="num">113.600</td><td class="num">—</td><td class="num"><strong>113.600</strong></td><td>RAJU</td><td class="toko">TOKO SUMI</td><td class="muted">ARGOPENI</td><td>Tempo</td><td class="num">107.500</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600002</td><td>FITRI  BOTOL 400ML</td><td class="num">2</td><td>KRT</td><td class="num">113.600</td><td class="num">—</td><td class="num"><strong>227.200</strong></td><td>RAJU</td><td class="toko">TOKO PUTRA BARU</td><td class="muted">KUTOWINANGUN</td><td>Tempo</td><td class="num">107.500</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600002</td><td>FITRI BOTOL 800ML</td><td class="num">8</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>1.720.800</strong></td><td>RAJU</td><td class="toko">TOKO PUTRA BARU</td><td class="muted">KUTOWINANGUN</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600003</td><td>FITRI BOTOL 800ML</td><td class="num">10</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>2.151.000</strong></td><td>RAJU</td><td class="toko">TOKO ARTHA JAYA</td><td class="muted">PASAR KENAYAN</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600004</td><td>FITRI BOTOL 800ML</td><td class="num">1</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>215.100</strong></td><td>RAJU</td><td class="toko">TOKO SARNUN</td><td class="muted">KABUARAN</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600005</td><td>FITRI BOTOL 800ML</td><td class="num">1</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>215.100</strong></td><td>RAJU</td><td class="toko">TOKO SUYITNO</td><td class="muted">KOROWELANG</td><td>Cash</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600006</td><td>FITRI BOTOL 800ML</td><td class="num">5</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>1.075.500</strong></td><td>RAJU</td><td class="toko">TOKO MUNAWAR</td><td class="muted">TERSOBO</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600007</td><td>SAMBAL STICK 9 GR</td><td class="num">100</td><td>PAK</td><td class="num">3.600</td><td class="num">—</td><td class="num"><strong>360.000</strong></td><td>RAJU</td><td class="toko">TOKO SUMI</td><td class="muted">ARGOPENI</td><td>Tempo</td><td class="num">3.240</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600007</td><td>MARGARINE FORVITA</td><td class="num">12</td><td>PCS</td><td class="num">5.713</td><td class="num">—</td><td class="num"><strong>68.556</strong></td><td>RAJU</td><td class="toko">TOKO SUMI</td><td class="muted">ARGOPENI</td><td>Tempo</td><td class="num">5.301</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600008</td><td>KERUPUK BWG BIBIR RJW</td><td class="num">1</td><td>BAL</td><td class="num">80.000</td><td class="num">—</td><td class="num"><strong>80.000</strong></td><td>RAJU</td><td class="toko">TOKO SUYITNO</td><td class="muted">KOROWELANG</td><td>Cash</td><td class="num">65.000</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600008</td><td>SAMBAL BOTOL MEJA 130ML</td><td class="num">6</td><td>PCS</td><td class="num">3.500</td><td class="num">—</td><td class="num"><strong>21.000</strong></td><td>RAJU</td><td class="toko">TOKO SUYITNO</td><td class="muted">KOROWELANG</td><td>Cash</td><td class="num">2.622</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600008</td><td>MARGARINE FORVITA</td><td class="num">6</td><td>PCS</td><td class="num">5.713</td><td class="num">—</td><td class="num"><strong>34.278</strong></td><td>RAJU</td><td class="toko">TOKO SUYITNO</td><td class="muted">KOROWELANG</td><td>Cash</td><td class="num">5.301</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600009</td><td>MARGARINE FORVITA</td><td class="num">24</td><td>PCS</td><td class="num">5.713</td><td class="num">—</td><td class="num"><strong>137.112</strong></td><td>RAJU</td><td class="toko">TOKO SULIS</td><td class="muted">PENCARIKAN</td><td>Cash</td><td class="num">5.301</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600010</td><td>SAMBAL STICK 9 GR</td><td class="num">200</td><td>PAK</td><td class="num">3.600</td><td class="num">—</td><td class="num"><strong>720.000</strong></td><td>RAJU</td><td class="toko">TOKO SRI WALUYO</td><td class="muted">KENAYAN</td><td>Tempo</td><td class="num">3.240</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600044</td><td>FITRI BOTOL 800ML</td><td class="num">20</td><td>KRT</td><td class="num">215.100</td><td class="num">2.500</td><td class="num"><strong>4.252.000</strong></td><td>JOSSY</td><td class="toko">TOKO SUDARSIH</td><td class="muted">TANGGULANGIN</td><td>Cash</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600045</td><td>BIHUN JAGUNG</td><td class="num">5</td><td>BAL</td><td class="num">59.000</td><td class="num">—</td><td class="num"><strong>295.000</strong></td><td>RAJU</td><td class="toko">RS PERMATA MEDIKA</td><td class="muted">KEBUMEN</td><td>Cash</td><td class="num">52.252</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600011</td><td>FITRI  BOTOL 400ML</td><td class="num">2</td><td>KRT</td><td class="num">113.600</td><td class="num">—</td><td class="num"><strong>227.200</strong></td><td>HAFID</td><td class="toko">TOKO SAFANIYAH</td><td class="muted">BUAYAN</td><td>Tempo</td><td class="num">107.500</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600011</td><td>FITRI BOTOL 800ML</td><td class="num">3</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>645.300</strong></td><td>HAFID</td><td class="toko">TOKO SAFANIYAH</td><td class="muted">BUAYAN</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600012</td><td>FITRI BOTOL 800ML</td><td class="num">5</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>1.075.500</strong></td><td>HAFID</td><td class="toko">TOKO AURA RANGKAH</td><td class="muted">RANGKAH</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600012</td><td>FITRI  BOTOL 400ML</td><td class="num">2</td><td>KRT</td><td class="num">113.600</td><td class="num">—</td><td class="num"><strong>227.200</strong></td><td>HAFID</td><td class="toko">TOKO AURA RANGKAH</td><td class="muted">RANGKAH</td><td>Tempo</td><td class="num">107.500</td></tr><tr class="vrow-spacer" aria-hidden="true" style="height:221364px"><td colspan="13"></td></tr></tbody>
+          <tbody id="salesTbody"><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600001</td><td>FITRI BOTOL 800ML</td><td class="num">1</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>215.100</strong></td><td class="num"><strong>328.700</strong></td><td>RAJU</td><td class="toko">TOKO SUMI</td><td class="muted">ARGOPENI</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600001</td><td>FITRI  BOTOL 400ML</td><td class="num">1</td><td>KRT</td><td class="num">113.600</td><td class="num">—</td><td class="num"><strong>113.600</strong></td><td class="num">—</td><td>RAJU</td><td class="toko">TOKO SUMI</td><td class="muted">ARGOPENI</td><td>Tempo</td><td class="num">107.500</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600002</td><td>FITRI  BOTOL 400ML</td><td class="num">2</td><td>KRT</td><td class="num">113.600</td><td class="num">—</td><td class="num"><strong>227.200</strong></td><td class="num"><strong>1.948.000</strong></td><td>RAJU</td><td class="toko">TOKO PUTRA BARU</td><td class="muted">KUTOWINANGUN</td><td>Tempo</td><td class="num">107.500</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600002</td><td>FITRI BOTOL 800ML</td><td class="num">8</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>1.720.800</strong></td><td class="num">—</td><td>RAJU</td><td class="toko">TOKO PUTRA BARU</td><td class="muted">KUTOWINANGUN</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600003</td><td>FITRI BOTOL 800ML</td><td class="num">10</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>2.151.000</strong></td><td class="num"><strong>2.151.000</strong></td><td>RAJU</td><td class="toko">TOKO ARTHA JAYA</td><td class="muted">PASAR KENAYAN</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600004</td><td>FITRI BOTOL 800ML</td><td class="num">1</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>215.100</strong></td><td class="num"><strong>215.100</strong></td><td>RAJU</td><td class="toko">TOKO SARNUN</td><td class="muted">KABUARAN</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600005</td><td>FITRI BOTOL 800ML</td><td class="num">1</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>215.100</strong></td><td class="num"><strong>215.100</strong></td><td>RAJU</td><td class="toko">TOKO SUYITNO</td><td class="muted">KOROWELANG</td><td>Cash</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600006</td><td>FITRI BOTOL 800ML</td><td class="num">5</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>1.075.500</strong></td><td class="num"><strong>1.075.500</strong></td><td>RAJU</td><td class="toko">TOKO MUNAWAR</td><td class="muted">TERSOBO</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600007</td><td>SAMBAL STICK 9 GR</td><td class="num">100</td><td>PAK</td><td class="num">3.600</td><td class="num">—</td><td class="num"><strong>360.000</strong></td><td class="num"><strong>428.556</strong></td><td>RAJU</td><td class="toko">TOKO SUMI</td><td class="muted">ARGOPENI</td><td>Tempo</td><td class="num">3.240</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600007</td><td>MARGARINE FORVITA</td><td class="num">12</td><td>PCS</td><td class="num">5.713</td><td class="num">—</td><td class="num"><strong>68.556</strong></td><td class="num">—</td><td>RAJU</td><td class="toko">TOKO SUMI</td><td class="muted">ARGOPENI</td><td>Tempo</td><td class="num">5.301</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600008</td><td>KERUPUK BWG BIBIR RJW</td><td class="num">1</td><td>BAL</td><td class="num">80.000</td><td class="num">—</td><td class="num"><strong>80.000</strong></td><td class="num"><strong>135.278</strong></td><td>RAJU</td><td class="toko">TOKO SUYITNO</td><td class="muted">KOROWELANG</td><td>Cash</td><td class="num">65.000</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600008</td><td>SAMBAL BOTOL MEJA 130ML</td><td class="num">6</td><td>PCS</td><td class="num">3.500</td><td class="num">—</td><td class="num"><strong>21.000</strong></td><td class="num">—</td><td>RAJU</td><td class="toko">TOKO SUYITNO</td><td class="muted">KOROWELANG</td><td>Cash</td><td class="num">2.622</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600008</td><td>MARGARINE FORVITA</td><td class="num">6</td><td>PCS</td><td class="num">5.713</td><td class="num">—</td><td class="num"><strong>34.278</strong></td><td class="num">—</td><td>RAJU</td><td class="toko">TOKO SUYITNO</td><td class="muted">KOROWELANG</td><td>Cash</td><td class="num">5.301</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600009</td><td>MARGARINE FORVITA</td><td class="num">24</td><td>PCS</td><td class="num">5.713</td><td class="num">—</td><td class="num"><strong>137.112</strong></td><td class="num"><strong>137.112</strong></td><td>RAJU</td><td class="toko">TOKO SULIS</td><td class="muted">PENCARIKAN</td><td>Cash</td><td class="num">5.301</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600010</td><td>SAMBAL STICK 9 GR</td><td class="num">200</td><td>PAK</td><td class="num">3.600</td><td class="num">—</td><td class="num"><strong>720.000</strong></td><td class="num"><strong>720.000</strong></td><td>RAJU</td><td class="toko">TOKO SRI WALUYO</td><td class="muted">KENAYAN</td><td>Tempo</td><td class="num">3.240</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600044</td><td>FITRI BOTOL 800ML</td><td class="num">20</td><td>KRT</td><td class="num">215.100</td><td class="num">2.500</td><td class="num"><strong>4.252.000</strong></td><td class="num"><strong>4.252.000</strong></td><td>JOSSY</td><td class="toko">TOKO SUDARSIH</td><td class="muted">TANGGULANGIN</td><td>Cash</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600045</td><td>BIHUN JAGUNG</td><td class="num">5</td><td>BAL</td><td class="num">59.000</td><td class="num">—</td><td class="num"><strong>295.000</strong></td><td class="num"><strong>295.000</strong></td><td>RAJU</td><td class="toko">RS PERMATA MEDIKA</td><td class="muted">KEBUMEN</td><td>Cash</td><td class="num">52.252</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600011</td><td>FITRI  BOTOL 400ML</td><td class="num">2</td><td>KRT</td><td class="num">113.600</td><td class="num">—</td><td class="num"><strong>227.200</strong></td><td class="num"><strong>872.500</strong></td><td>HAFID</td><td class="toko">TOKO SAFANIYAH</td><td class="muted">BUAYAN</td><td>Tempo</td><td class="num">107.500</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600011</td><td>FITRI BOTOL 800ML</td><td class="num">3</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>645.300</strong></td><td class="num">—</td><td>HAFID</td><td class="toko">TOKO SAFANIYAH</td><td class="muted">BUAYAN</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600012</td><td>FITRI BOTOL 800ML</td><td class="num">5</td><td>KRT</td><td class="num">215.100</td><td class="num">—</td><td class="num"><strong>1.075.500</strong></td><td class="num"><strong>1.302.700</strong></td><td>HAFID</td><td class="toko">TOKO AURA RANGKAH</td><td class="muted">RANGKAH</td><td>Tempo</td><td class="num">201.900</td></tr><tr><td>01/06/2026<br><span class="muted" style="font-size:0.7rem">Data Rapi</span></td><td class="faktur">011003260600012</td><td>FITRI  BOTOL 400ML</td><td class="num">2</td><td>KRT</td><td class="num">113.600</td><td class="num">—</td><td class="num"><strong>227.200</strong></td><td class="num">—</td><td>HAFID</td><td class="toko">TOKO AURA RANGKAH</td><td class="muted">RANGKAH</td><td>Tempo</td><td class="num">107.500</td></tr><tr class="vrow-spacer" aria-hidden="true" style="height:221364px"><td colspan="14"></td></tr></tbody>
         </table>
       </div>
 
@@ -1945,7 +2038,9 @@
     // ---- Supabase cloud sync (data update di semua device) ----
     const SUPABASE_URL = 'https://hmdazjjoqqmvxhufbjdf.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_JVf03JW8EcN0PQZP4nWtZQ_Vx9g_yt8';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
     const SB_TABLE = 'datacenter_state';
     const syncStatusEl = () => document.getElementById('syncStatus');
 
@@ -1955,11 +2050,16 @@
       console.log('[sync]', text);
     }
 
+    if (!sb) {
+      setSyncStatus('📴 Library cloud (supabase.js) gagal dimuat — mode lokal saja');
+      console.warn('[sync] window.supabase tidak tersedia. Pastikan file supabase.js ada satu folder dengan file HTML ini. Aplikasi tetap berjalan memakai data lokal (IndexedDB).');
+    }
+
     // ---- Toggle Mode Offline manual (tombol di menu, tanpa perlu matikan WiFi) ----
     let manualOfflineMode = localStorage.getItem('dc_manualOffline') === '1';
 
     function isCloudAllowed() {
-      return !manualOfflineMode;
+      return !manualOfflineMode && !!sb;
     }
 
     function setManualOfflineMode(value) {
@@ -4062,7 +4162,66 @@
       document.getElementById('tabsBar').style.display = 'flex';
     }
 
+    function salesGroupValue(v) {
+      return String(v == null ? '' : v)
+        .trim()
+        .replace(/\\s+/g, ' ')
+        .toUpperCase();
+    }
+
+    // Tampilan saja: data transaksi asli TIDAK diubah.
+    // Total faktur dihitung dari SEMUA baris faktur di salesRows, bukan dari
+    // hasil pencarian/filter. Jadi mencari 1 produk tidak membuat total faktur menjadi salah.
+    function salesInvoiceKey(r) {
+      return [
+        salesGroupValue(r.noFaktur),
+        salesGroupValue(r.customer),
+        salesGroupValue(r.alamat),
+        salesGroupValue(r.pembayaran),
+        salesGroupValue(r.sales)
+      ].join('|');
+    }
+
+    function buildSalesInvoiceIndex(sourceRows) {
+      const index = new Map();
+      for (const r of (sourceRows || [])) {
+        const key = salesInvoiceKey(r);
+        let g = index.get(key);
+        if (!g) { g = { total: 0, count: 0 }; index.set(key, g); }
+        g.total += Number(r.total) || 0;
+        g.count++;
+      }
+      return index;
+    }
+
+    function buildSalesDisplayRows(rows) {
+      const fullIndex = buildSalesInvoiceIndex(salesRows);
+      const groups = new Map();
+      const order = [];
+
+      for (const r of (rows || [])) {
+        const key = salesInvoiceKey(r);
+        if (!groups.has(key)) { groups.set(key, { rows: [], key }); order.push(key); }
+        groups.get(key).rows.push(r);
+      }
+
+      const display = [];
+      for (const key of order) {
+        const g = groups.get(key);
+        const full = fullIndex.get(key) || { total: 0, count: g.rows.length };
+        g.rows.forEach((r, i) => {
+          const copy = Object.assign({}, r);
+          // Nilai TOTAL hanya muncul pada baris produk paling atas dari faktur.
+          copy.__invoiceTotal = i === 0 ? full.total : null;
+          copy.__invoiceCount = full.count;
+          display.push(copy);
+        });
+      }
+      return display;
+    }
+
     function salesRowHtml(r) {
+      const invoiceTotal = r && r.__invoiceTotal != null ? r.__invoiceTotal : null;
       return '<tr>' +
         '<td>' + esc(r.tanggal) + '<br><span class="muted" style="font-size:0.7rem">' + esc(r.sheet) + '</span></td>' +
         '<td class="faktur">' + esc(r.noFaktur) + '</td>' +
@@ -4072,6 +4231,7 @@
         '<td class="num">' + fmt(r.hargaJual) + '</td>' +
         '<td class="num">' + fmt(r.disc) + '</td>' +
         '<td class="num"><strong>' + fmt(r.total) + '</strong></td>' +
+        '<td class="num"><strong>' + (invoiceTotal == null ? '—' : fmt(invoiceTotal)) + '</strong></td>' +
         '<td>' + esc(r.sales) + '</td>' +
         '<td class="toko">' + esc(r.customer) + '</td>' +
         '<td class="muted">' + esc(r.alamat) + '</td>' +
@@ -4080,7 +4240,116 @@
       '</tr>';
     }
 
-    const salesVirtual = createVirtualTable(salesTableWrap, salesTbody, salesRowHtml, { rowHeight: 52, colspan: 13 });
+    const salesVirtual = createVirtualTable(salesTableWrap, salesTbody, salesRowHtml, { rowHeight: 52, colspan: 14 });
+
+    let currentSalesView = 'table';
+    let invoiceCardPage = 1;
+    const INVOICE_CARDS_PER_PAGE = 30;
+    let lastInvoiceCardGroups = [];
+
+    function buildInvoiceCardGroups(rows) {
+      const fullIndex = buildSalesInvoiceIndex(salesRows);
+      const groups = new Map();
+      const order = [];
+      for (const r of (rows || [])) {
+        const key = salesInvoiceKey(r);
+        if (!groups.has(key)) {
+          groups.set(key, { key, rows: [] });
+          order.push(key);
+        }
+        groups.get(key).rows.push(r);
+      }
+      return order.map(key => {
+        const g = groups.get(key);
+        const full = fullIndex.get(key) || { total: 0, count: g.rows.length };
+        return { rows: g.rows, total: full.total, count: full.count };
+      });
+    }
+
+    function renderInvoiceCards(rows) {
+      const wrap = document.getElementById('invoiceCardsWrap');
+      const grid = document.getElementById('invoiceCardsGrid');
+      const pager = document.getElementById('invoiceCardPagination');
+      const info = document.getElementById('salesCardInfo');
+      if (!wrap || !grid) return;
+
+      lastInvoiceCardGroups = buildInvoiceCardGroups(rows);
+      const totalPages = Math.max(1, Math.ceil(lastInvoiceCardGroups.length / INVOICE_CARDS_PER_PAGE));
+      if (invoiceCardPage > totalPages) invoiceCardPage = totalPages;
+      const start = (invoiceCardPage - 1) * INVOICE_CARDS_PER_PAGE;
+      const pageRows = lastInvoiceCardGroups.slice(start, start + INVOICE_CARDS_PER_PAGE);
+
+      info.textContent = lastInvoiceCardGroups.length
+        ? lastInvoiceCardGroups.length.toLocaleString('id-ID') + ' faktur · 30 kartu per halaman'
+        : 'Tidak ada faktur';
+
+      if (!pageRows.length) {
+        grid.innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);grid-column:1/-1">Tidak ada data yang cocok.</div>';
+      } else {
+        grid.innerHTML = pageRows.map(g => {
+          const first = g.rows[0];
+          const products = g.rows.map(r =>
+            '<div class="invoice-product">' +
+              '<div><div class="invoice-product-name">' + esc(r.produk || '—') + '</div>' +
+              '<div class="invoice-product-detail">' + (r.jumlah || 0).toLocaleString('id-ID') + ' ' + esc(r.satuan || '') + ' × ' + fmt(r.hargaJual) + (r.disc ? ' · Disc ' + fmt(r.disc) : '') + '</div></div>' +
+              '<div class="invoice-product-value">' + fmt(r.total) + '</div>' +
+            '</div>'
+          ).join('');
+          return '<article class="invoice-card">' +
+            '<div class="invoice-card-head">' +
+              '<div class="invoice-card-top">' +
+                '<div><div class="invoice-card-no">' + esc(first.noFaktur || '—') + '</div>' +
+                '<div class="invoice-card-date">' + esc(first.tanggal || '') + '</div></div>' +
+                '<div class="invoice-card-total"><div class="label">Total Faktur</div><div class="value">' + fmt(g.total) + '</div></div>' +
+              '</div>' +
+              '<div class="invoice-card-meta">' +
+                '<div>Customer: <b>' + esc(first.customer || '—') + '</b></div>' +
+                '<div>Sales: <b>' + esc(first.sales || '—') + '</b></div>' +
+                '<div>Alamat: <b>' + esc(first.alamat || '—') + '</b></div>' +
+                '<div>Pembayaran: <b>' + esc(first.pembayaran || '—') + '</b></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="invoice-card-products">' + products + '</div>' +
+            '<div class="invoice-card-foot"><span>' + g.rows.length + ' produk ditampilkan</span><span>Isi faktur: <strong>' + g.count + ' baris</strong></span></div>' +
+          '</article>';
+        }).join('');
+      }
+
+      pager.style.display = totalPages > 1 ? 'flex' : 'none';
+      document.getElementById('invoiceCardPageLabel').textContent = 'Halaman ' + invoiceCardPage + ' / ' + totalPages;
+      document.getElementById('invoicePrevBtn').disabled = invoiceCardPage <= 1;
+      document.getElementById('invoiceNextBtn').disabled = invoiceCardPage >= totalPages;
+    }
+
+    function changeInvoiceCardPage(delta) {
+      const totalPages = Math.max(1, Math.ceil(lastInvoiceCardGroups.length / INVOICE_CARDS_PER_PAGE));
+      invoiceCardPage = Math.min(totalPages, Math.max(1, invoiceCardPage + delta));
+      renderInvoiceCards(lastSalesFiltered.length ? lastSalesFiltered : salesRows);
+    }
+
+    function setSalesView(view) {
+      currentSalesView = view === 'card' ? 'card' : 'table';
+      const tableBtn = document.getElementById('salesViewTableBtn');
+      const cardBtn = document.getElementById('salesViewCardBtn');
+      const cardWrap = document.getElementById('invoiceCardsWrap');
+      const rows = lastSalesFiltered.length ? lastSalesFiltered : salesRows;
+
+      tableBtn.classList.toggle('active', currentSalesView === 'table');
+      cardBtn.classList.toggle('active', currentSalesView === 'card');
+
+      if (currentSalesView === 'card') {
+        salesTableWrap.style.display = 'none';
+        cardWrap.classList.add('show');
+        invoiceCardPage = 1;
+        renderInvoiceCards(rows);
+      } else {
+        cardWrap.classList.remove('show');
+        salesTableWrap.style.display = 'block';
+        if (currentSalesSub === 'transaksi') {
+          salesVirtual.setData(buildSalesDisplayRows(rows));
+        }
+      }
+    }
 
     function updateSalesCards(rows) {
       const cards = document.getElementById('salesCards');
@@ -4157,14 +4426,31 @@
       }
 
       if (!rows.length) {
-        salesTbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:32px;color:var(--muted)">Tidak ada data yang cocok.</td></tr>';
-        salesTableWrap.style.display = 'block';
+        salesTbody.innerHTML = '<tr><td colspan="14" style="text-align:center;padding:32px;color:var(--muted)">Tidak ada data yang cocok.</td></tr>';
         salesVirtual.setData([]);
+        document.getElementById('invoiceCardsGrid').innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted);grid-column:1/-1">Tidak ada data yang cocok.</div>';
+        if (currentSalesView === 'card') {
+          salesTableWrap.style.display = 'none';
+          document.getElementById('invoiceCardsWrap').classList.add('show');
+        } else {
+          salesTableWrap.style.display = 'block';
+          document.getElementById('invoiceCardsWrap').classList.remove('show');
+        }
         return;
       }
 
-      salesTableWrap.style.display = 'block';
-      salesVirtual.setData(rows);
+      if (currentSalesView === 'card') {
+        salesTableWrap.style.display = 'none';
+        document.getElementById('invoiceCardsWrap').classList.add('show');
+        invoiceCardPage = 1;
+        renderInvoiceCards(rows);
+      } else {
+        document.getElementById('invoiceCardsWrap').classList.remove('show');
+        salesTableWrap.style.display = 'block';
+        // TOTAL hanya pada baris produk pertama. Nilainya dihitung dari seluruh
+        // transaksi faktur, sehingga tetap benar walau tabel sedang difilter.
+        salesVirtual.setData(buildSalesDisplayRows(rows));
+      }
     }
 
     function populateSalesFilters() {
@@ -4239,7 +4525,21 @@
       document.getElementById('subBtnSales').classList.toggle('active', sub === 'sales');
 
       const showTrans = sub === 'transaksi';
-      document.getElementById('salesTableWrap').style.display = showTrans ? 'block' : 'none';
+      const salesViewTools = document.querySelector('.sales-view-tools');
+      if (salesViewTools) salesViewTools.style.display = showTrans ? 'contents' : 'none';
+      if (showTrans) {
+        if (currentSalesView === 'card') {
+          document.getElementById('salesTableWrap').style.display = 'none';
+          document.getElementById('invoiceCardsWrap').classList.add('show');
+          renderInvoiceCards(lastSalesFiltered.length ? lastSalesFiltered : salesRows);
+        } else {
+          document.getElementById('salesTableWrap').style.display = 'block';
+          document.getElementById('invoiceCardsWrap').classList.remove('show');
+        }
+      } else {
+        document.getElementById('salesTableWrap').style.display = 'none';
+        document.getElementById('invoiceCardsWrap').classList.remove('show');
+      }
       document.getElementById('profitProdukWrap').classList.toggle('show', sub === 'produk');
       const payWrap = document.getElementById('profitPayWrap');
       if (payWrap) payWrap.classList.toggle('show', sub === 'pay');
@@ -4247,6 +4547,17 @@
       document.getElementById('btnDlProfit').hidden = false;
 
       const rows = lastSalesFiltered.length ? lastSalesFiltered : salesRows;
+      if (sub === 'transaksi') {
+        if (currentSalesView === 'card') {
+          salesTableWrap.style.display = 'none';
+          document.getElementById('invoiceCardsWrap').classList.add('show');
+          renderInvoiceCards(rows);
+        } else {
+          document.getElementById('invoiceCardsWrap').classList.remove('show');
+          salesTableWrap.style.display = 'block';
+          salesVirtual.setData(buildSalesDisplayRows(rows));
+        }
+      }
       if (sub === 'produk') renderProfitProduk(rows);
       if (sub === 'pay') renderProfitPay(rows);
       if (sub === 'sales') renderProfitSales(rows);
@@ -4517,11 +4828,12 @@
       } else {
         // Transaksi — data yang sedang difilter
         const rows = lastSalesFiltered.length ? lastSalesFiltered : salesRows;
+        const displayRows = buildSalesDisplayRows(rows);
         sheetName = 'Transaksi';
         fileName = 'Transaksi_Penjualan_' + safePeriod + '.xlsx';
-        aoa = [['DATA TRANSAKSI PENJUALAN', '', '', '', '', '', '', '', '', '', '', '', period]];
-        aoa.push(['Tanggal', 'No Faktur', 'Produk', 'Jumlah', 'Satuan', 'Harga Jual', 'Disc', 'Total', 'Sales', 'Customer', 'Alamat', 'Pembayaran', 'Harga Beli']);
-        rows.forEach(r => {
+        aoa = [['DATA TRANSAKSI PENJUALAN', '', '', '', '', '', '', '', '', '', '', '', '', period]];
+        aoa.push(['Tanggal', 'No Faktur', 'Produk', 'Jumlah', 'Satuan', 'Harga Jual', 'Disc', 'Total', 'Nominal Faktur', 'Sales', 'Customer', 'Alamat', 'Pembayaran', 'Harga Beli']);
+        displayRows.forEach(r => {
           aoa.push([
             r.tanggal || '',
             r.noFaktur || '',
@@ -4531,6 +4843,7 @@
             r.hargaJual || 0,
             r.disc || 0,
             r.total || 0,
+            r.__invoiceTotal != null ? r.__invoiceTotal : '',
             r.sales || '',
             r.customer || '',
             r.alamat || '',
@@ -4628,6 +4941,8 @@
         lastProfitSalesRows = [];
         salesFileNameEl.textContent = 'Belum ada file diupload';
         salesTableWrap.style.display = 'none';
+        const icw = document.getElementById('invoiceCardsWrap');
+        if (icw) icw.classList.remove('show');
         salesResultInfo.style.display = 'none';
         document.getElementById('salesCards').classList.remove('show');
         document.getElementById('salesSubtabs').classList.remove('show');
