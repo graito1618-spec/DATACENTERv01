@@ -2753,10 +2753,19 @@
           category = 'cashOnly';
           ket += 'Tidak ada di Data Penjualan';
         } else if (!hasCash) {
-          tidak++;
-          tidakSales += salesNominal;
-          category = 'salesOnly';
-          ket += 'Tidak ada di Uang Masuk';
+          const missingState = getRekMissingPaymentState(s, selectedMonth);
+
+          if (missingState.kind === 'notDue') {
+            // Bukan anomali: faktur TEMPO memang belum waktunya dibayar.
+            status = 'BELUM JATUH TEMPO';
+            category = 'notDue';
+            ket += 'TEMPO BELUM JATUH TEMPO — belum ada Uang Masuk adalah NORMAL';
+          } else {
+            tidak++;
+            tidakSales += salesNominal;
+            category = 'salesOnly';
+            ket += missingState.label;
+          }
         } else if (isRekManualApproved(pair.salesNo || no, pair.cashNo || no)) {
           // Persetujuan manual mengoverride hasil pemeriksaan sebelumnya.
           // Baris langsung masuk ke tabel COCOK utama, tanpa membuat tabel baru.
@@ -2818,7 +2827,7 @@
         totalSales += salesNominal;
         totalCash += cashNominal;
 
-        if (status !== 'COCOK') {
+        if (status === 'TIDAK COCOK' || status === 'PERLU VERIFIKASI') {
           rekAnomalyRows.push({
             no, salesNo: pair.salesNo, cashNo: pair.cashNo, category, status,
             salesNominal, cashNominal, ket, hasSales, hasCash,
@@ -2835,6 +2844,7 @@
 
         const ok = status === 'COCOK';
         const verify = status === 'PERLU VERIFIKASI';
+        const notDue = status === 'BELUM JATUH TEMPO';
         const displayNo = pair.fuzzyNo
           ? esc(pair.salesNo || no) + ' ↔ ' + esc(pair.cashNo || '—')
           : esc(no);
@@ -2843,8 +2853,8 @@
           '<td class="rek-money">' + (hasSales ? salesNominal.toLocaleString('id-ID') : '—') + '</td>' +
           '<td class="faktur">' + (hasCash ? esc(pair.cashNo || no) : '<span class="muted">—</span>') + '</td>' +
           '<td class="rek-money">' + (hasCash ? cashNominal.toLocaleString('id-ID') : '—') + '</td>' +
-          '<td class="rek-ok">' + (ok ? '✓' : '') + '</td>' +
-          '<td class="' + (verify ? 'rek-verify' : 'rek-no') + '">' + (verify ? '!' : (!ok ? '✕' : '')) + '</td>' +
+          '<td class="rek-ok">' + (ok ? '✓' : (notDue ? '•' : '')) + '</td>' +
+          '<td class="' + (verify ? 'rek-verify' : (notDue ? 'rek-ok' : 'rek-no')) + '">' + (verify ? '!' : (!ok && !notDue ? '✕' : '')) + '</td>' +
           '<td class="rek-ket">' + (!ok
             ? '<span class="rek-ket-click" onclick="openRekDetailModal(\'' + esc(pair.salesNo || pair.cashNo).replace(/'/g, "\\'") + '\', \'' + esc(pair.cashNo || pair.salesNo).replace(/'/g, "\\'") + '\')" title="Klik untuk melihat detail">' + esc(ket) + '</span>'
             : esc(ket)) + '</td>' +
@@ -3186,6 +3196,53 @@
       return String(v ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
     }
 
+    // LOGIKA ANOMALI UANG MASUK:
+    // Faktur TEMPO yang BELUM JATUH TEMPO bukan anomali dan tidak boleh
+    // masuk TIDAK COCOK. Hanya CASH/TUNAI yang belum masuk, atau TEMPO
+    // yang sudah jatuh tempo, yang dianggap masalah pembayaran.
+    function getRekMissingPaymentState(salesGroup, month) {
+      if (!salesGroup) return { kind: 'unknown', label: 'STATUS PEMBAYARAN TIDAK TERDETEKSI' };
+
+      const no = String(salesGroup.noFaktur || '').trim();
+      let rows = typeof rekSalesRowsForFaktur === 'function'
+        ? rekSalesRowsForFaktur(no)
+        : [];
+
+      if (month !== 'all') rows = rows.filter(r => r.month === month);
+      if (!rows.length) rows = (salesRows || []).filter(r =>
+        String(r.noFaktur || '').trim() === no &&
+        (month === 'all' || r.month === month)
+      );
+
+      if (!rows.length) return { kind: 'unknown', label: 'STATUS PEMBAYARAN TIDAK TERDETEKSI' };
+
+      const tempoRows = rows.filter(r => String(r.pembayaran || '').toUpperCase().includes('TEMPO'));
+      const cashRows = rows.filter(r => {
+        const p = String(r.pembayaran || '').toUpperCase();
+        return p.includes('CASH') || p.includes('TUNAI');
+      });
+
+      // Jika faktur memang TEMPO dan belum jatuh tempo, itu normal:
+      // barang sudah terjual tetapi uang memang belum harus masuk.
+      if (tempoRows.length && !cashRows.length) {
+        const analyses = tempoRows.map(getTempoAnalysis);
+        if (analyses.some(a => String(a.status || '').startsWith('SUDAH JATUH TEMPO') || a.status === 'JATUH TEMPO HARI INI')) {
+          return { kind: 'tempoDue', label: 'TEMPO SUDAH JATUH TEMPO — BELUM ADA UANG MASUK', analyses };
+        }
+        if (analyses.every(a => a.status === 'BELUM JATUH TEMPO')) {
+          return { kind: 'notDue', label: 'TEMPO BELUM JATUH TEMPO — NORMAL', analyses };
+        }
+      }
+
+      if (cashRows.length) {
+        return { kind: 'cashMissing', label: 'CASH/TUNAI BELUM ADA DI UANG MASUK' };
+      }
+
+      // Jika kolom pembayaran tidak jelas, tetap konservatif:
+      // jangan menyebutnya "normal" secara otomatis.
+      return { kind: 'unknown', label: 'PEMBAYARAN TIDAK TERDETEKSI — PERLU DIPERIKSA' };
+    }
+
     function listAnomaliProducts(sales) {
       const seen = new Set();
       const out = [];
@@ -3382,7 +3439,11 @@
             '<td>' + esc(s.customer || '—') + '</td><td>' + esc(s.alamat || '—') + '</td>' +
             '<td>' + esc(s.tanggal || '—') + '</td><td>' + esc(s.pembayaran || '—') + '</td>' +
             '<td class="rek-money">' + fmtRp(x.salesNominal) + '</td><td>' + esc(tempo.status || '—') + '</td>' +
-            '<td class="rek-ket">Faktur ada di Data Penjualan, belum ditemukan di Uang Masuk</td></tr>';
+            '<td class="rek-ket">' + (tempo.isTempo
+              ? (tempo.status === 'BELUM JATUH TEMPO'
+                ? 'Faktur TEMPO belum jatuh tempo — NORMAL, tidak dihitung sebagai TIDAK COCOK'
+                : 'Faktur TEMPO sudah jatuh tempo tetapi belum ditemukan di Uang Masuk')
+              : 'Faktur CASH/TUNAI belum ditemukan di Uang Masuk') + '</td></tr>';
         });
         if (missingVirtual) missingVirtual.setData(wrapRowsForVirtual(htmlRows));
         else if (missingBody) missingBody.innerHTML = htmlRows.join('');
@@ -3542,7 +3603,7 @@
         ['salesOnly','titipPartial','identityDiff','nominalDiff','cashOnly'].includes(x.category)
       ).length;
       if (info) info.textContent = 'DATA ANOMALI — hanya daftar yang masih perlu perhatian · ' +
-        attentionCount.toLocaleString('id-ID') + ' item · transaksi COCOK 100% tidak ditampilkan';
+        attentionCount.toLocaleString('id-ID') + ' item · TEMPO yang belum jatuh tempo otomatis dikeluarkan dari anomali';
       
     }
 
