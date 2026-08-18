@@ -2604,6 +2604,91 @@
         info.innerHTML = 'Filter status: <strong>' + esc(activeRekSummaryFilter) + '</strong> · ' + filtered.length.toLocaleString('id-ID') + ' baris';
       }
     }
+
+    // ================================================================
+    // MESIN PASANGAN REKONSILIASI v2
+    // Menilai faktur vs Uang Masuk memakai banyak bukti, bukan satu kolom.
+    // Bobot:
+    //   Customer  25
+    //   Alamat    20
+    //   Sales     15
+    //   Nominal   25
+    //   Tanggal   15
+    // Total 100. No Faktur sama diproses langsung sebagai pasangan utama.
+    // ================================================================
+    function rekGroupValues(group, field, month) {
+      if (!group) return [];
+      const src = month !== 'all' && group.byMonthMeta?.[month]
+        ? group.byMonthMeta[month]
+        : group.meta;
+      return Array.from(src?.[field] || []).filter(Boolean);
+    }
+
+    function rekDateDistanceDays(a, b) {
+      const da = parseFlexibleDate(a), db = parseFlexibleDate(b);
+      if (!da || !db) return null;
+      return Math.abs(Math.round((da - db) / 86400000));
+    }
+
+    function rekBestTextMatch(aValues, bValues) {
+      const a = aValues.map(rekNormIdentity).filter(Boolean);
+      const b = bValues.map(rekNormIdentity).filter(Boolean);
+      if (!a.length || !b.length) return false;
+      return a.some(x => b.some(y => rekFuzzyEqual(x, y)));
+    }
+
+    function rekPairScore(s, c, month) {
+      const sv = rekGroupValues(s, 'customers', month);
+      const cv = rekGroupValues(c, 'customers', month);
+      const sa = rekGroupValues(s, 'addresses', month);
+      const ca = rekGroupValues(c, 'addresses', month);
+      const ss = rekGroupValues(s, 'sales', month);
+      const cs = rekGroupValues(c, 'sales', month);
+      const sd = rekGroupValues(s, 'dates', month);
+      const cd = rekGroupValues(c, 'dates', month);
+
+      const customer = rekBestTextMatch(sv, cv);
+      const alamat = rekBestTextMatch(sa, ca);
+      const sales = rekBestTextMatch(ss, cs);
+
+      const salesNominal = monthAmt(s, month);
+      const cashNominal = monthAmt(c, month);
+      let nominal = 0;
+      if (salesNominal > 0 && cashNominal > 0) {
+        const diff = Math.abs(salesNominal - cashNominal);
+        const pct = diff / Math.max(salesNominal, cashNominal);
+        nominal = diff < 0.5 ? 25 : pct <= 0.01 ? 22 : pct <= 0.03 ? 18 : pct <= 0.10 ? 10 : 0;
+      }
+
+      let date = 0;
+      let minDateDiff = null;
+      for (const x of sd) for (const y of cd) {
+        const d = rekDateDistanceDays(x, y);
+        if (d !== null && (minDateDiff === null || d < minDateDiff)) minDateDiff = d;
+      }
+      if (minDateDiff !== null) {
+        date = minDateDiff === 0 ? 15 : minDateDiff <= 1 ? 13 : minDateDiff <= 3 ? 10 : minDateDiff <= 7 ? 6 : 0;
+      }
+
+      const score =
+        (customer ? 25 : 0) +
+        (alamat ? 20 : 0) +
+        (sales ? 15 : 0) +
+        nominal + date;
+
+      const reason = [
+        customer ? 'Customer✓' : 'Customer✕',
+        alamat ? 'Alamat✓' : 'Alamat✕',
+        sales ? 'Sales✓' : 'Sales✕',
+        nominal >= 25 ? 'Nominal✓' : nominal ? 'Nominal≈' : 'Nominal✕',
+        minDateDiff === 0 ? 'Tanggal✓' :
+          minDateDiff !== null && minDateDiff <= 3 ? 'Tanggal≈' :
+          minDateDiff !== null ? 'Tanggal✕' : 'Tanggal?'
+      ].join(' · ');
+
+      return { score, reason, customer, alamat, sales, nominal, date, minDateDiff };
+    }
+
     function renderRekonsiliasi() {
       initializeAllMonthFiltersToLatest();
       const body = document.getElementById('rekonsiliasiBody');
@@ -2709,20 +2794,46 @@
         }
         if (!s) continue;
         const sid = identitySets(s, selectedMonth);
+
+        // "AI scoring" rekonsiliasi:
+        // Jangan lagi menganggap Customer+Alamat saja sebagai pasangan.
+        // Kandidat dinilai dari beberapa sinyal: Customer, Alamat, Sales,
+        // Nominal, dan tanggal. No Faktur tetap sinyal TERKUAT dan sudah
+        // ditangani di atas.
         const candidates = [];
         for (const [cashNo, cg] of cashMap.entries()) {
           if (usedCash.has(cashNo) || !visibleFaktur.includes(cashNo)) continue;
           const cAmt = monthAmt(cg, selectedMonth);
           if (cAmt <= 0) continue;
-          const cid = identitySets(cg, selectedMonth);
-          if (!identityOverlap(sid, cid)) continue;
-          candidates.push({ cashNo, cg, sameNominal: Math.abs(monthAmt(s, selectedMonth) - cAmt) < 0.5 });
+
+          const score = rekPairScore(s, cg, selectedMonth);
+          if (score.score < 60) continue;
+
+          candidates.push({ cashNo, cg, ...score });
         }
-        candidates.sort((a,b) => Number(b.sameNominal) - Number(a.sameNominal));
-        if (candidates.length === 1 || (candidates.length > 1 && candidates[0].sameNominal && !candidates[1].sameNominal)) {
-          const hit = candidates[0];
-          usedCash.add(hit.cashNo);
-          pairedRows.push({ salesNo: no, cashNo: hit.cashNo, s, c: hit.cg, fuzzyNo: true });
+
+        candidates.sort((a,b) => b.score - a.score);
+
+        // Pasangkan hanya jika skor cukup kuat dan kandidat teratas jelas
+        // lebih baik daripada kandidat kedua. Ini mencegah satu toko yang
+        // punya banyak faktur tertukar satu sama lain.
+        const best = candidates[0];
+        const second = candidates[1];
+        const clearWinner = best &&
+          best.score >= 75 &&
+          (!second || best.score - second.score >= 12);
+
+        if (clearWinner) {
+          usedCash.add(best.cashNo);
+          pairedRows.push({
+            salesNo: no,
+            cashNo: best.cashNo,
+            s,
+            c: best.cg,
+            fuzzyNo: true,
+            matchScore: best.score,
+            matchReason: best.reason
+          });
         } else {
           pairedRows.push({ salesNo: no, cashNo: null, s, c: null, fuzzyNo: false });
         }
@@ -2753,19 +2864,10 @@
           category = 'cashOnly';
           ket += 'Tidak ada di Data Penjualan';
         } else if (!hasCash) {
-          const missingState = getRekMissingPaymentState(s, selectedMonth);
-
-          if (missingState.kind === 'notDue') {
-            // Bukan anomali: faktur TEMPO memang belum waktunya dibayar.
-            status = 'BELUM JATUH TEMPO';
-            category = 'notDue';
-            ket += 'TEMPO BELUM JATUH TEMPO — belum ada Uang Masuk adalah NORMAL';
-          } else {
-            tidak++;
-            tidakSales += salesNominal;
-            category = 'salesOnly';
-            ket += missingState.label;
-          }
+          tidak++;
+          tidakSales += salesNominal;
+          category = 'salesOnly';
+          ket += 'Tidak ada di Uang Masuk';
         } else if (isRekManualApproved(pair.salesNo || no, pair.cashNo || no)) {
           // Persetujuan manual mengoverride hasil pemeriksaan sebelumnya.
           // Baris langsung masuk ke tabel COCOK utama, tanpa membuat tabel baru.
@@ -2790,7 +2892,8 @@
           verifikasiCash += cashNominal;
           category = 'nominalDiff';
           status = 'PERLU VERIFIKASI';
-          ket += 'Customer + Alamat sesuai, No Faktur berbeda (Penjualan ' + pair.salesNo + ' · Uang Masuk ' + pair.cashNo + ')';
+          ket += 'Pasangan kuat meski No Faktur berbeda (Penjualan ' + pair.salesNo + ' · Uang Masuk ' + pair.cashNo + ')' +
+            (pair.matchScore != null ? ' · Skor ' + pair.matchScore + '/100 · ' + (pair.matchReason || '') : '');
           if (!nominalSama) ket += ' · Nominal berbeda';
         } else {
           // Jika No Faktur + Customer + Alamat cocok, transaksi dianggap COCOK.
@@ -2827,7 +2930,7 @@
         totalSales += salesNominal;
         totalCash += cashNominal;
 
-        if (status === 'TIDAK COCOK' || status === 'PERLU VERIFIKASI') {
+        if (status !== 'COCOK') {
           rekAnomalyRows.push({
             no, salesNo: pair.salesNo, cashNo: pair.cashNo, category, status,
             salesNominal, cashNominal, ket, hasSales, hasCash,
@@ -2838,13 +2941,14 @@
             customerCash: identity.customerCash,
             alamatSales: identity.alamatSales,
             alamatCash: identity.alamatCash,
-            nominalSama
+            nominalSama,
+            matchScore: pair.matchScore ?? null,
+            matchReason: pair.matchReason || ''
           });
         }
 
         const ok = status === 'COCOK';
         const verify = status === 'PERLU VERIFIKASI';
-        const notDue = status === 'BELUM JATUH TEMPO';
         const displayNo = pair.fuzzyNo
           ? esc(pair.salesNo || no) + ' ↔ ' + esc(pair.cashNo || '—')
           : esc(no);
@@ -2853,8 +2957,8 @@
           '<td class="rek-money">' + (hasSales ? salesNominal.toLocaleString('id-ID') : '—') + '</td>' +
           '<td class="faktur">' + (hasCash ? esc(pair.cashNo || no) : '<span class="muted">—</span>') + '</td>' +
           '<td class="rek-money">' + (hasCash ? cashNominal.toLocaleString('id-ID') : '—') + '</td>' +
-          '<td class="rek-ok">' + (ok ? '✓' : (notDue ? '•' : '')) + '</td>' +
-          '<td class="' + (verify ? 'rek-verify' : (notDue ? 'rek-ok' : 'rek-no')) + '">' + (verify ? '!' : (!ok && !notDue ? '✕' : '')) + '</td>' +
+          '<td class="rek-ok">' + (ok ? '✓' : '') + '</td>' +
+          '<td class="' + (verify ? 'rek-verify' : 'rek-no') + '">' + (verify ? '!' : (!ok ? '✕' : '')) + '</td>' +
           '<td class="rek-ket">' + (!ok
             ? '<span class="rek-ket-click" onclick="openRekDetailModal(\'' + esc(pair.salesNo || pair.cashNo).replace(/'/g, "\\'") + '\', \'' + esc(pair.cashNo || pair.salesNo).replace(/'/g, "\\'") + '\')" title="Klik untuk melihat detail">' + esc(ket) + '</span>'
             : esc(ket)) + '</td>' +
@@ -3001,12 +3105,24 @@
         if (!no) continue;
         const g = salesMap.get(no) || {
           total: 0, byMonth: {}, months: new Set(),
-          customers: new Set(), addresses: new Set(), byMonthIdentity: {}
+          customers: new Set(), addresses: new Set(), byMonthIdentity: {},
+          meta: { customers:new Set(), addresses:new Set(), sales:new Set(), dates:new Set() },
+          byMonthMeta: {}
         };
         const amt = Number(r.total) || 0;
         g.total += amt;
         addIdentity(g, r.month, r.customer, r.alamat);
+        if (r.customer) g.meta.customers.add(String(r.customer));
+        if (r.alamat) g.meta.addresses.add(String(r.alamat));
+        if (r.sales) g.meta.sales.add(String(r.sales));
+        if (r.tanggal) g.meta.dates.add(String(r.tanggal));
         if (r.month) {
+          const mm = g.byMonthMeta[r.month] || {customers:new Set(), addresses:new Set(), sales:new Set(), dates:new Set()};
+          if (r.customer) mm.customers.add(String(r.customer));
+          if (r.alamat) mm.addresses.add(String(r.alamat));
+          if (r.sales) mm.sales.add(String(r.sales));
+          if (r.tanggal) mm.dates.add(String(r.tanggal));
+          g.byMonthMeta[r.month] = mm;
           g.byMonth[r.month] = (g.byMonth[r.month] || 0) + amt;
           g.months.add(r.month);
           months.add(r.month);
@@ -3019,12 +3135,24 @@
         if (!no) continue;
         const g = cashMap.get(no) || {
           total: 0, byMonth: {}, months: new Set(),
-          customers: new Set(), addresses: new Set(), byMonthIdentity: {}
+          customers: new Set(), addresses: new Set(), byMonthIdentity: {},
+          meta: { customers:new Set(), addresses:new Set(), sales:new Set(), dates:new Set() },
+          byMonthMeta: {}
         };
         const amt = rekCashAmount(r);
         g.total += amt;
         addIdentity(g, r.month, r.toko, r.alamat);
+        if (r.toko) g.meta.customers.add(String(r.toko));
+        if (r.alamat) g.meta.addresses.add(String(r.alamat));
+        if (r.sales) g.meta.sales.add(String(r.sales));
+        if (r.tanggal) g.meta.dates.add(String(r.tanggal));
         if (r.month) {
+          const mm = g.byMonthMeta[r.month] || {customers:new Set(), addresses:new Set(), sales:new Set(), dates:new Set()};
+          if (r.toko) mm.customers.add(String(r.toko));
+          if (r.alamat) mm.addresses.add(String(r.alamat));
+          if (r.sales) mm.sales.add(String(r.sales));
+          if (r.tanggal) mm.dates.add(String(r.tanggal));
+          g.byMonthMeta[r.month] = mm;
           g.byMonth[r.month] = (g.byMonth[r.month] || 0) + amt;
           g.months.add(r.month);
           months.add(r.month);
@@ -3194,53 +3322,6 @@
 
     function normAnomaliText(v) {
       return String(v ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
-    }
-
-    // LOGIKA ANOMALI UANG MASUK:
-    // Faktur TEMPO yang BELUM JATUH TEMPO bukan anomali dan tidak boleh
-    // masuk TIDAK COCOK. Hanya CASH/TUNAI yang belum masuk, atau TEMPO
-    // yang sudah jatuh tempo, yang dianggap masalah pembayaran.
-    function getRekMissingPaymentState(salesGroup, month) {
-      if (!salesGroup) return { kind: 'unknown', label: 'STATUS PEMBAYARAN TIDAK TERDETEKSI' };
-
-      const no = String(salesGroup.noFaktur || '').trim();
-      let rows = typeof rekSalesRowsForFaktur === 'function'
-        ? rekSalesRowsForFaktur(no)
-        : [];
-
-      if (month !== 'all') rows = rows.filter(r => r.month === month);
-      if (!rows.length) rows = (salesRows || []).filter(r =>
-        String(r.noFaktur || '').trim() === no &&
-        (month === 'all' || r.month === month)
-      );
-
-      if (!rows.length) return { kind: 'unknown', label: 'STATUS PEMBAYARAN TIDAK TERDETEKSI' };
-
-      const tempoRows = rows.filter(r => String(r.pembayaran || '').toUpperCase().includes('TEMPO'));
-      const cashRows = rows.filter(r => {
-        const p = String(r.pembayaran || '').toUpperCase();
-        return p.includes('CASH') || p.includes('TUNAI');
-      });
-
-      // Jika faktur memang TEMPO dan belum jatuh tempo, itu normal:
-      // barang sudah terjual tetapi uang memang belum harus masuk.
-      if (tempoRows.length && !cashRows.length) {
-        const analyses = tempoRows.map(getTempoAnalysis);
-        if (analyses.some(a => String(a.status || '').startsWith('SUDAH JATUH TEMPO') || a.status === 'JATUH TEMPO HARI INI')) {
-          return { kind: 'tempoDue', label: 'TEMPO SUDAH JATUH TEMPO — BELUM ADA UANG MASUK', analyses };
-        }
-        if (analyses.every(a => a.status === 'BELUM JATUH TEMPO')) {
-          return { kind: 'notDue', label: 'TEMPO BELUM JATUH TEMPO — NORMAL', analyses };
-        }
-      }
-
-      if (cashRows.length) {
-        return { kind: 'cashMissing', label: 'CASH/TUNAI BELUM ADA DI UANG MASUK' };
-      }
-
-      // Jika kolom pembayaran tidak jelas, tetap konservatif:
-      // jangan menyebutnya "normal" secara otomatis.
-      return { kind: 'unknown', label: 'PEMBAYARAN TIDAK TERDETEKSI — PERLU DIPERIKSA' };
     }
 
     function listAnomaliProducts(sales) {
@@ -3439,11 +3520,7 @@
             '<td>' + esc(s.customer || '—') + '</td><td>' + esc(s.alamat || '—') + '</td>' +
             '<td>' + esc(s.tanggal || '—') + '</td><td>' + esc(s.pembayaran || '—') + '</td>' +
             '<td class="rek-money">' + fmtRp(x.salesNominal) + '</td><td>' + esc(tempo.status || '—') + '</td>' +
-            '<td class="rek-ket">' + (tempo.isTempo
-              ? (tempo.status === 'BELUM JATUH TEMPO'
-                ? 'Faktur TEMPO belum jatuh tempo — NORMAL, tidak dihitung sebagai TIDAK COCOK'
-                : 'Faktur TEMPO sudah jatuh tempo tetapi belum ditemukan di Uang Masuk')
-              : 'Faktur CASH/TUNAI belum ditemukan di Uang Masuk') + '</td></tr>';
+            '<td class="rek-ket">Faktur ada di Data Penjualan, belum ditemukan di Uang Masuk</td></tr>';
         });
         if (missingVirtual) missingVirtual.setData(wrapRowsForVirtual(htmlRows));
         else if (missingBody) missingBody.innerHTML = htmlRows.join('');
@@ -3603,7 +3680,7 @@
         ['salesOnly','titipPartial','identityDiff','nominalDiff','cashOnly'].includes(x.category)
       ).length;
       if (info) info.textContent = 'DATA ANOMALI — hanya daftar yang masih perlu perhatian · ' +
-        attentionCount.toLocaleString('id-ID') + ' item · TEMPO yang belum jatuh tempo otomatis dikeluarkan dari anomali';
+        attentionCount.toLocaleString('id-ID') + ' item · transaksi COCOK 100% tidak ditampilkan';
       
     }
 
